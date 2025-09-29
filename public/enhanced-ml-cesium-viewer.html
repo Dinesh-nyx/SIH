@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced ML Landslide Risk - 3D Cesium Viewer</title>
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.95/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.95/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+    <style>
+        html, body, #cesiumContainer {
+            width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .control-panel {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(42, 42, 42, 0.9);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            min-width: 300px;
+            max-width: 350px;
+            max-height: 80vh;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        
+        .control-panel::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .control-panel::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        .control-panel::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 136, 0.5);
+            border-radius: 4px;
+        }
+        
+        .control-panel::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 136, 0.7);
+        }
+        
+        .control-panel h3 {
+            margin: 0 0 15px 0;
+            color: #00ff88;
+            font-size: 18px;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        .control-section {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .control-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+        
+        .control-section h4 {
+            margin: 0 0 10px 0;
+            color: #00ff88;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 14px;
+            color: #ccc;
+        }
+        
+        .control-group input, .control-group select, .control-group button {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 14px;
+        }
+        
+        .control-group button {
+            background: linear-gradient(45deg, #00ff88, #00cc66);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .control-group button:hover {
+            background: linear-gradient(45deg, #00cc66, #00aa44);
+            transform: translateY(-2px);
+        }
+        
+        .control-group button:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .status-panel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(42, 42, 42, 0.9);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 250px;
+            max-width: 300px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            margin-bottom: 10px;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .status-value {
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        .risk-legend {
+            position: absolute;
+            top: 250px;
+            right: 10px;
+            background: rgba(42, 42, 42, 0.9);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .legend-color {
+            width: 20px;
+            height: 15px;
+            margin-right: 10px;
+            border-radius: 3px;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            z-index: 2000;
+            text-align: center;
+        }
+        
+        .spinner {
+            border: 3px solid #333;
+            border-top: 3px solid #00ff88;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .prediction-info {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(42, 42, 42, 0.9);
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 300px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+        }
+        
+        .prediction-item {
+            margin-bottom: 10px;
+            padding: 8px;
+            border-radius: 5px;
+            border-left: 4px solid;
+        }
+        
+        .prediction-item.high-risk {
+            background: rgba(255, 0, 0, 0.2);
+            border-left-color: #ff4444;
+        }
+        
+        .prediction-item.low-risk {
+            background: rgba(0, 255, 0, 0.2);
+            border-left-color: #44ff44;
+        }
+        
+        .risk-level {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .risk-level.high {
+            color: #ff4444;
+        }
+        
+        .risk-level.low {
+            color: #44ff44;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .control-panel {
+                max-width: 280px;
+                min-width: 250px;
+            }
+            
+            .status-panel {
+                max-width: 250px;
+                min-width: 200px;
+            }
+        }
+        
+        @media (max-height: 800px) {
+            .control-panel {
+                max-height: 70vh;
+            }
+            
+            .risk-legend {
+                top: 200px;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .risk-legend {
+                top: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="cesiumContainer"></div>
+    
+    <!-- Control Panel -->
+    <div class="control-panel">
+        <h3>🤖 Enhanced ML Landslide Prediction</h3>
+        
+        <!-- ML Prediction Section -->
+        <div class="control-section">
+            <h4>🔮 ML Prediction</h4>
+            <div class="control-group">
+                <label>Latitude:</label>
+                <input type="number" id="latitude" value="11.2588" step="0.0001" placeholder="Enter latitude">
+            </div>
+            
+            <div class="control-group">
+                <label>Longitude:</label>
+                <input type="number" id="longitude" value="75.7804" step="0.0001" placeholder="Enter longitude">
+            </div>
+            
+            <div class="control-group">
+                <label>Year (optional):</label>
+                <input type="number" id="year" value="2025" placeholder="Enter year">
+            </div>
+            
+            <div class="control-group">
+                <button id="predictBtn" onclick="makePrediction()">🔮 Predict Risk</button>
+            </div>
+            
+            <div class="control-group">
+                <button id="batchPredictBtn" onclick="makeBatchPrediction()">📊 Batch Predict</button>
+            </div>
+            
+            <div class="control-group">
+                <button id="clearBtn" onclick="clearPredictions()">🗑️ Clear All</button>
+            </div>
+            
+            <div class="control-group">
+                <label>
+                    <input type="checkbox" id="hillRegionsOnly" checked> 
+                    🏔️ Show Hill Regions Only
+                </label>
+            </div>
+            
+            <div class="control-group">
+                <button id="trainBtn" onclick="trainModels()">🤖 Train Models</button>
+            </div>
+        </div>
+        
+        <!-- Terrain Controls Section -->
+        <div class="control-section">
+            <h4>🏔️ Terrain Data</h4>
+            <div class="control-group">
+                <label>Zone:</label>
+                <select id="zoneSelect">
+                    <option value="">Select a zone...</option>
+                    <option value="zone1">Zone 1 - Northern Kerala</option>
+                    <option value="zone2">Zone 2 - Central Kerala</option>
+                    <option value="zone3">Zone 3 - Southern Kerala</option>
+                </select>
+            </div>
+            
+            <div class="control-group">
+                <button id="loadTerrainBtn" onclick="loadTerrainData()">🏔️ Load Terrain</button>
+            </div>
+        </div>
+        
+        <!-- Scenario Controls Section -->
+        <div class="control-section">
+            <h4>📊 Scenarios</h4>
+            <div class="control-group">
+                <button id="beforeLandslideBtn" onclick="showScenario('before')">Before Landslide</button>
+            </div>
+            
+            <div class="control-group">
+                <button id="afterLandslideBtn" onclick="showScenario('after')">After Landslide</button>
+            </div>
+            
+            <div class="control-group">
+                <button id="splitViewBtn" onclick="toggleSplitView()">Split View</button>
+            </div>
+            
+            <div class="control-group">
+                <button id="animateBtn" onclick="animateTransition()">Animate Transition</button>
+            </div>
+        </div>
+        
+        <!-- View Controls Section -->
+        <div class="control-section">
+            <h4>👁️ View Controls</h4>
+            <div class="control-group">
+                <button id="resetViewBtn" onclick="resetView()">Reset View</button>
+            </div>
+            
+            <div class="control-group">
+                <button id="wireframeBtn" onclick="toggleWireframe()">Toggle Wireframe</button>
+            </div>
+        </div>
+        
+        <!-- Export Controls Section -->
+        <div class="control-section">
+            <h4>💾 Export</h4>
+            <div class="control-group">
+                <button id="exportImageBtn" onclick="exportImage()">Export Image</button>
+            </div>
+            
+            <div class="control-group">
+                <button id="exportComparisonBtn" onclick="exportComparison()">Export Comparison</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Status Panel -->
+    <div class="status-panel">
+        <h4>📊 System Status</h4>
+        <div class="status-item">
+            <span>Models:</span>
+            <span class="status-value" id="modelStatus">Not Trained</span>
+        </div>
+        <div class="status-item">
+            <span>Predictions:</span>
+            <span class="status-value" id="predictionCount">0</span>
+        </div>
+        <div class="status-item">
+            <span>Last Update:</span>
+            <span class="status-value" id="lastUpdate">Never</span>
+        </div>
+        <div class="status-item">
+            <span>Risk Zones:</span>
+            <span class="status-value" id="riskZones">0</span>
+        </div>
+    </div>
+    
+    <!-- Risk Legend -->
+    <div class="risk-legend">
+        <h4>🎨 Risk Legend</h4>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ff4444;"></div>
+            <span>High Risk</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #ffaa44;"></div>
+            <span>Medium Risk</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #44ff44;"></div>
+            <span>Low Risk</span>
+        </div>
+        <div class="legend-item">
+            <div class="legend-color" style="background: #4444ff; border: 2px dashed #fff;"></div>
+            <span>Risk Boundary</span>
+        </div>
+    </div>
+    
+    <!-- Prediction Info -->
+    <div class="prediction-info" id="predictionInfo" style="display: none;">
+        <h4>🔮 Latest Prediction</h4>
+        <div id="predictionDetails"></div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading" id="loadingOverlay" style="display: none;">
+        <div class="spinner"></div>
+        <div id="loadingText">Processing...</div>
+    </div>
+
+    <script>
+        // Set CesiumJS token
+        Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJkMTVkOGE3NS1kYWMxLTQyYjQtOGQ1OS1mNDIzN2VlY2Q4NDkiLCJpZCI6MzQ1Mjk0LCJpYXQiOjE3NTkwNjU4NTB9.tR13D41sGMlyMB8UtjXVosdyDZAshdq2VSFHdgitQM4';
+        
+        // Initialize Cesium viewer
+        const viewer = new Cesium.Viewer('cesiumContainer', {
+            terrainProvider: Cesium.createWorldTerrain(),
+            timeline: false,
+            animation: false,
+            homeButton: false,
+            sceneModePicker: false,
+            baseLayerPicker: false,
+            navigationHelpButton: false,
+            fullscreenButton: false,
+            vrButton: false
+        });
+        
+        // Set initial view to Kerala, India
+        viewer.camera.setView({
+            destination: Cesium.Cartesian3.fromDegrees(76.5, 10.0, 1000000),
+            orientation: {
+                heading: 0.0,
+                pitch: Cesium.Math.toRadians(-45),
+                roll: 0.0
+            }
+        });
+        
+        // Global variables
+        let predictionCount = 0;
+        let riskZones = [];
+        let currentPredictions = [];
+        
+        // Risk boundary entities
+        let riskBoundaries = [];
+        
+        // Initialize the application
+        async function initializeApp() {
+            console.log('🚀 Initializing Enhanced ML Cesium Viewer...');
+            
+            // Check if models are trained
+            await checkModelStatus();
+            
+            // Add some default Kerala locations for batch prediction
+            addDefaultLocations();
+            
+            console.log('✅ Enhanced ML Cesium Viewer initialized');
+        }
+        
+        // Check model training status
+        async function checkModelStatus() {
+            try {
+                const response = await fetch('/api/enhanced-ml/health');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('modelStatus').textContent = 'Ready';
+                    document.getElementById('modelStatus').style.color = '#44ff44';
+                } else {
+                    document.getElementById('modelStatus').textContent = 'Not Ready';
+                    document.getElementById('modelStatus').style.color = '#ff4444';
+                }
+            } catch (error) {
+                console.error('Error checking model status:', error);
+                document.getElementById('modelStatus').textContent = 'Error';
+                document.getElementById('modelStatus').style.color = '#ff4444';
+            }
+        }
+        
+        // Add default Kerala hill region locations
+        function addDefaultLocations() {
+            const hillRegionLocations = [
+                { lat: 11.2588, lon: 75.7804, name: 'Kozhikode Hills', isHill: true },
+                { lat: 10.8505, lon: 76.2711, name: 'Thrissur Hills', isHill: true },
+                { lat: 10.0889, lon: 77.0595, name: 'Idukki Hills', isHill: true },
+                { lat: 9.5, lon: 76.5, name: 'Kottayam Hills', isHill: true },
+                { lat: 8.8, lon: 77.0, name: 'Pathanamthitta Hills', isHill: true },
+                { lat: 8.5, lon: 77.2, name: 'Kollam Hills', isHill: true },
+                { lat: 8.2, lon: 77.1, name: 'Thiruvananthapuram Hills', isHill: true }
+            ];
+            
+            // Add markers for hill region locations only
+            hillRegionLocations.forEach(location => {
+                if (location.isHill) {
+                    addLocationMarker(location.lat, location.lon, location.name, '#ff8800');
+                }
+            });
+        }
+        
+        // Show loading overlay
+        function showLoading(text = 'Processing...') {
+            document.getElementById('loadingText').textContent = text;
+            document.getElementById('loadingOverlay').style.display = 'block';
+        }
+        
+        // Hide loading overlay
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+        
+        // Make single prediction
+        async function makePrediction() {
+            const lat = parseFloat(document.getElementById('latitude').value);
+            const lon = parseFloat(document.getElementById('longitude').value);
+            const year = parseInt(document.getElementById('year').value) || null;
+            
+            if (!lat || !lon) {
+                alert('Please enter valid latitude and longitude');
+                return;
+            }
+            
+            showLoading('Making landslide prediction...');
+            
+            try {
+                const response = await fetch('/api/enhanced-ml/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ lat, lon, year })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Check if this is a hill region prediction
+                    if (data.prediction.is_hill_region === false) {
+                        alert('This location is not in a hill region. Landslide risk is minimal in plain/coastal areas.');
+                        return;
+                    }
+                    
+                    displayPrediction(data.prediction);
+                    addPredictionMarker(data.prediction);
+                    createRiskBoundary(data.prediction);
+                    updateStatus();
+                } else {
+                    alert('Prediction failed: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Prediction error:', error);
+                alert('Prediction failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Make batch prediction for hill regions only
+        async function makeBatchPrediction() {
+            const hillRegionLocations = [
+                { lat: 11.2588, lon: 75.7804, name: 'Kozhikode Hills' },
+                { lat: 10.8505, lon: 76.2711, name: 'Thrissur Hills' },
+                { lat: 10.0889, lon: 77.0595, name: 'Idukki Hills' },
+                { lat: 9.5, lon: 76.5, name: 'Kottayam Hills' },
+                { lat: 8.8, lon: 77.0, name: 'Pathanamthitta Hills' }
+            ];
+            
+            showLoading('Making batch predictions...');
+            
+            try {
+                const response = await fetch('/api/enhanced-ml/batch-predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ locations: hillRegionLocations })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Filter only hill region predictions
+                    const hillRegionPredictions = data.predictions.filter(pred => 
+                        pred.is_hill_region !== false && pred.risk_level !== 'N/A'
+                    );
+                    
+                    if (hillRegionPredictions.length === 0) {
+                        alert('No hill region predictions found. All locations are in plain/coastal areas.');
+                        return;
+                    }
+                    
+                    hillRegionPredictions.forEach(prediction => {
+                        displayPrediction(prediction);
+                        addPredictionMarker(prediction);
+                        createRiskBoundary(prediction);
+                    });
+                    updateStatus();
+                } else {
+                    alert('Batch prediction failed: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Batch prediction error:', error);
+                alert('Batch prediction failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Train models
+        async function trainModels() {
+            showLoading('Training ML models...');
+            
+            try {
+                const response = await fetch('/api/enhanced-ml/train', {
+                    method: 'POST'
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('Models trained successfully!');
+                    await checkModelStatus();
+                } else {
+                    alert('Training failed: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Training error:', error);
+                alert('Training failed: ' + error.message);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Display prediction information
+        function displayPrediction(prediction) {
+            // Handle both hill region and non-hill region responses
+            let riskLevel, probability, confidence, rainfall;
+            
+            if (prediction.ensemble) {
+                // Hill region prediction
+                riskLevel = prediction.ensemble.risk_level;
+                probability = (prediction.ensemble.probability * 100).toFixed(1);
+                confidence = (prediction.ensemble.confidence * 100).toFixed(1);
+                rainfall = prediction.rainfall_data ? prediction.rainfall_data.total_forecast_rainfall.toFixed(1) : 'N/A';
+            } else {
+                // Non-hill region response
+                riskLevel = prediction.risk_level || 'N/A';
+                probability = 'N/A';
+                confidence = 'N/A';
+                rainfall = 'N/A';
+            }
+            
+            const predictionInfo = document.getElementById('predictionInfo');
+            const predictionDetails = document.getElementById('predictionDetails');
+            
+            const predictionItem = document.createElement('div');
+            predictionItem.className = `prediction-item ${riskLevel.toLowerCase()}-risk`;
+            
+            if (prediction.ensemble) {
+                // Hill region prediction display
+                predictionItem.innerHTML = `
+                    <div class="risk-level ${riskLevel.toLowerCase()}">${riskLevel} RISK</div>
+                    <div>Location: ${prediction.location.lat.toFixed(4)}, ${prediction.location.lon.toFixed(4)}</div>
+                    <div>Probability: ${probability}%</div>
+                    <div>Confidence: ${confidence}%</div>
+                    <div>Rainfall: ${rainfall}mm</div>
+                `;
+            } else {
+                // Non-hill region display
+                predictionItem.innerHTML = `
+                    <div class="risk-level na">${riskLevel}</div>
+                    <div>Location: ${prediction.location.lat.toFixed(4)}, ${prediction.location.lon.toFixed(4)}</div>
+                    <div>Reason: ${prediction.reason || 'Not a hill region'}</div>
+                `;
+            }
+            
+            predictionDetails.appendChild(predictionItem);
+            predictionInfo.style.display = 'block';
+            
+            // Store prediction
+            currentPredictions.push(prediction);
+        }
+        
+        // Add prediction marker to map
+        function addPredictionMarker(prediction) {
+            // Only add markers for hill region predictions
+            if (!prediction.ensemble) {
+                return; // Skip non-hill regions
+            }
+            
+            const riskLevel = prediction.ensemble.risk_level;
+            const probability = prediction.ensemble.probability;
+            
+            // Determine marker color based on risk level
+            let markerColor = '#44ff44'; // Low risk - green
+            if (riskLevel === 'HIGH') {
+                markerColor = '#ff4444'; // High risk - red
+            }
+            
+            // Create marker entity
+            const entity = viewer.entities.add({
+                position: Cesium.Cartesian3.fromDegrees(
+                    prediction.location.lon,
+                    prediction.location.lat
+                ),
+                billboard: {
+                    image: createColoredPin(markerColor),
+                    scale: 1.0,
+                    verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                    heightReference: Cesium.HeightReference.CLAMP_TO_GROUND
+                },
+                label: {
+                    text: `${riskLevel}\n${(probability * 100).toFixed(1)}%`,
+                    font: '12pt sans-serif',
+                    fillColor: Cesium.Color.WHITE,
+                    outlineColor: Cesium.Color.BLACK,
+                    outlineWidth: 2,
+                    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                    pixelOffset: new Cesium.Cartesian2(0, -50),
+                    scale: 0.8
+                },
+                description: createPredictionDescription(prediction)
+            });
+            
+            predictionCount++;
+        }
+        
+        // Create colored pin image
+        function createColoredPin(color) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 32;
+            canvas.height = 32;
+            const ctx = canvas.getContext('2d');
+            
+            // Draw pin shape
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(16, 12, 8, 0, 2 * Math.PI);
+            ctx.fill();
+            
+            // Draw pin point
+            ctx.beginPath();
+            ctx.moveTo(16, 20);
+            ctx.lineTo(12, 28);
+            ctx.lineTo(20, 28);
+            ctx.closePath();
+            ctx.fill();
+            
+            return canvas.toDataURL();
+        }
+        
+        // Create prediction description
+        function createPredictionDescription(prediction) {
+            const ensemble = prediction.ensemble;
+            const satellite = prediction.satellite_data;
+            const rainfall = prediction.rainfall_data;
+            
+            return `
+                <div style="font-family: Arial, sans-serif; max-width: 300px;">
+                    <h3 style="color: ${ensemble.risk_level === 'HIGH' ? '#ff4444' : '#44ff44'};">
+                        ${ensemble.risk_level} RISK
+                    </h3>
+                    <p><strong>Probability:</strong> ${(ensemble.probability * 100).toFixed(1)}%</p>
+                    <p><strong>Confidence:</strong> ${(ensemble.confidence * 100).toFixed(1)}%</p>
+                    
+                    <h4>Satellite Data:</h4>
+                    <p>BSI: ${satellite.BSI.toFixed(3)}</p>
+                    <p>NDVI: ${satellite.NDVI.toFixed(3)}</p>
+                    <p>NDWI: ${satellite.NDWI.toFixed(3)}</p>
+                    <p>Elevation: ${satellite.elevation.toFixed(1)}m</p>
+                    <p>Slope: ${satellite.slope.toFixed(1)}°</p>
+                    
+                    <h4>Rainfall Forecast:</h4>
+                    <p>Current: ${rainfall.current_rainfall.toFixed(1)}mm</p>
+                    <p>7-day Total: ${rainfall.total_forecast_rainfall.toFixed(1)}mm</p>
+                    
+                    <h4>Model Predictions:</h4>
+                    <p>Random Forest: ${prediction.predictions['Random Forest'].risk_level}</p>
+                    <p>Gradient Boosting: ${prediction.predictions['Gradient Boosting'].risk_level}</p>
+                    <p>SVM: ${prediction.predictions['SVM'].risk_level}</p>
+                    <p>Logistic Regression: ${prediction.predictions['Logistic Regression'].risk_level}</p>
+                </div>
+            `;
+        }
+        
+        // Create risk boundary with dotted lines
+        function createRiskBoundary(prediction) {
+            // Only create boundaries for hill region predictions
+            if (!prediction.ensemble) {
+                return; // Skip non-hill regions
+            }
+            
+            const lat = prediction.location.lat;
+            const lon = prediction.location.lon;
+            const riskLevel = prediction.ensemble.risk_level;
+            
+            // Create a circular boundary around the prediction point
+            const radius = 0.01; // Approximately 1km radius
+            const positions = [];
+            
+            for (let i = 0; i < 64; i++) {
+                const angle = (i / 64) * 2 * Math.PI;
+                const latOffset = radius * Math.cos(angle);
+                const lonOffset = radius * Math.sin(angle);
+                
+                positions.push(
+                    Cesium.Cartesian3.fromDegrees(
+                        lon + lonOffset,
+                        lat + latOffset
+                    )
+                );
+            }
+            
+            // Determine boundary color based on risk level
+            let boundaryColor = Cesium.Color.GREEN;
+            if (riskLevel === 'HIGH') {
+                boundaryColor = Cesium.Color.RED;
+            }
+            
+            // Create polyline entity with dotted style
+            const boundary = viewer.entities.add({
+                polyline: {
+                    positions: positions,
+                    width: 3,
+                    material: new Cesium.ColorMaterialProperty(boundaryColor),
+                    clampToGround: true,
+                    zIndex: 1
+                }
+            });
+            
+            // Create dotted effect by adding multiple small polylines
+            const dottedPositions = [];
+            for (let i = 0; i < positions.length; i += 4) {
+                if (i + 1 < positions.length) {
+                    dottedPositions.push(positions[i]);
+                    dottedPositions.push(positions[i + 1]);
+                }
+            }
+            
+            const dottedBoundary = viewer.entities.add({
+                polyline: {
+                    positions: dottedPositions,
+                    width: 2,
+                    material: new Cesium.ColorMaterialProperty(boundaryColor),
+                    clampToGround: true,
+                    zIndex: 2
+                }
+            });
+            
+            riskBoundaries.push(boundary);
+            riskBoundaries.push(dottedBoundary);
+            riskZones.push({ prediction, boundary, dottedBoundary });
+        }
+        
+        // Add location marker
+        function addLocationMarker(lat, lon, name, color) {
+            viewer.entities.add({
+                position: Cesium.Cartesian3.fromDegrees(lon, lat),
+                billboard: {
+                    image: createColoredPin(color),
+                    scale: 0.8,
+                    verticalOrigin: Cesium.VerticalOrigin.BOTTOM
+                },
+                label: {
+                    text: name,
+                    font: '12pt sans-serif',
+                    fillColor: Cesium.Color.WHITE,
+                    outlineColor: Cesium.Color.BLACK,
+                    outlineWidth: 2,
+                    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                    pixelOffset: new Cesium.Cartesian2(0, -40)
+                }
+            });
+        }
+        
+        // Clear all predictions
+        function clearPredictions() {
+            // Clear all entities
+            viewer.entities.removeAll();
+            
+            // Reset counters
+            predictionCount = 0;
+            riskZones = [];
+            currentPredictions = [];
+            riskBoundaries = [];
+            
+            // Hide prediction info
+            document.getElementById('predictionInfo').style.display = 'none';
+            document.getElementById('predictionDetails').innerHTML = '';
+            
+            // Add default locations back
+            addDefaultLocations();
+            
+            updateStatus();
+        }
+        
+        // Update status panel
+        function updateStatus() {
+            document.getElementById('predictionCount').textContent = predictionCount;
+            document.getElementById('riskZones').textContent = riskZones.length;
+            document.getElementById('lastUpdate').textContent = new Date().toLocaleTimeString();
+        }
+        
+        // ===== TERRAIN AND SCENARIO CONTROLS =====
+        
+        // Global variables for terrain and scenarios
+        let currentZone = null;
+        let currentScenario = 'before';
+        let splitViewMode = false;
+        let wireframeMode = false;
+        let animationInProgress = false;
+        let beforeModel = null;
+        let afterModel = null;
+        let terrainData = null;
+        
+        // Load terrain data
+        async function loadTerrainData() {
+            const zoneSelect = document.getElementById('zoneSelect');
+            currentZone = zoneSelect.value;
+            
+            if (!currentZone) {
+                alert('Please select a zone first!');
+                return;
+            }
+            
+            showLoading('Loading terrain data...');
+            
+            try {
+                // Fetch terrain data from the API
+                const response = await fetch(`/api/ml/terrain-data/${currentZone}`);
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch terrain data: ${response.statusText}`);
+                }
+                
+                terrainData = await response.json();
+                console.log('Terrain data received:', terrainData);
+                
+                // Generate before and after models
+                beforeModel = generateTerrainModel(terrainData.scenarios?.before || {}, 'before');
+                afterModel = generateTerrainModel(terrainData.scenarios?.after || {}, 'after');
+                
+                // Show initial scenario
+                showScenario('before');
+                
+                alert(`Terrain data loaded for ${currentZone}!`);
+                
+            } catch (error) {
+                console.error('Error loading terrain data:', error);
+                alert(`Error loading terrain data: ${error.message}`);
+                
+                // Create fallback models
+                beforeModel = createFallbackTerrain('before');
+                afterModel = createFallbackTerrain('after');
+                showScenario('before');
+                
+                alert(`Fallback terrain created for ${currentZone}!`);
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Generate terrain model from data
+        function generateTerrainModel(terrainData, scenario) {
+            console.log(`Generating terrain model for ${scenario} scenario:`, terrainData);
+            
+            // Create a simple terrain representation using Cesium entities
+            const entities = [];
+            
+            // Add terrain mesh if available
+            if (terrainData.mesh) {
+                // Create terrain visualization using polylines and points
+                const positions = terrainData.mesh.positions || [];
+                for (let i = 0; i < positions.length; i += 3) {
+                    const x = positions[i];
+                    const y = positions[i + 1];
+                    const z = positions[i + 2];
+                    
+                    entities.push(viewer.entities.add({
+                        position: Cesium.Cartesian3.fromDegrees(x, y, z),
+                        point: {
+                            pixelSize: 2,
+                            color: scenario === 'before' ? Cesium.Color.GREEN : Cesium.Color.RED,
+                            outlineColor: Cesium.Color.BLACK,
+                            outlineWidth: 1
+                        }
+                    }));
+                }
+            }
+            
+            return entities;
+        }
+        
+        // Create fallback terrain
+        function createFallbackTerrain(scenario) {
+            console.log(`Creating fallback terrain for ${scenario} scenario`);
+            
+            const entities = [];
+            const color = scenario === 'before' ? Cesium.Color.GREEN : Cesium.Color.RED;
+            
+            // Create a simple grid of terrain points
+            for (let x = -100; x <= 100; x += 20) {
+                for (let y = -100; y <= 100; y += 20) {
+                    const elevation = Math.sin(x * 0.01) * Math.cos(y * 0.01) * 50;
+                    
+                    entities.push(viewer.entities.add({
+                        position: Cesium.Cartesian3.fromDegrees(75.7804 + x * 0.001, 11.2588 + y * 0.001, elevation),
+                        point: {
+                            pixelSize: 3,
+                            color: color,
+                            outlineColor: Cesium.Color.BLACK,
+                            outlineWidth: 1
+                        }
+                    }));
+                }
+            }
+            
+            return entities;
+        }
+        
+        // Show scenario (before/after)
+        function showScenario(scenario) {
+            console.log(`Showing ${scenario} landslide scenario`);
+            
+            currentScenario = scenario;
+            
+            // Clear existing terrain
+            clearTerrain();
+            
+            // Add appropriate model
+            if (scenario === 'before' && beforeModel) {
+                console.log('Loading before scenario with', beforeModel.length, 'entities');
+                beforeModel.forEach(entity => viewer.entities.add(entity));
+            } else if (scenario === 'after' && afterModel) {
+                console.log('Loading after scenario with', afterModel.length, 'entities');
+                afterModel.forEach(entity => viewer.entities.add(entity));
+            } else {
+                console.log('No model data available, creating fallback terrain...');
+                // Create fallback terrain if no model data
+                const fallbackEntities = createFallbackTerrain(scenario);
+                if (scenario === 'before') {
+                    beforeModel = fallbackEntities;
+                } else {
+                    afterModel = fallbackEntities;
+                }
+            }
+            
+            // Force a render
+            viewer.scene.requestRender();
+            
+            // Update button states
+            updateScenarioButtons();
+            
+            console.log(`✅ ${scenario} scenario loaded successfully`);
+        }
+        
+        // Update scenario button states
+        function updateScenarioButtons() {
+            const beforeBtn = document.getElementById('beforeLandslideBtn');
+            const afterBtn = document.getElementById('afterLandslideBtn');
+            
+            beforeBtn.style.background = currentScenario === 'before' ? 
+                'linear-gradient(45deg, #00cc66, #00aa44)' : 
+                'linear-gradient(45deg, #00ff88, #00cc66)';
+            afterBtn.style.background = currentScenario === 'after' ? 
+                'linear-gradient(45deg, #cc0000, #aa0000)' : 
+                'linear-gradient(45deg, #ff4444, #cc0000)';
+        }
+        
+        // Toggle split view
+        function toggleSplitView() {
+            splitViewMode = !splitViewMode;
+            
+            if (splitViewMode) {
+                showSplitView();
+            } else {
+                showScenario(currentScenario);
+            }
+            
+            const btn = document.getElementById('splitViewBtn');
+            btn.textContent = splitViewMode ? 'Single View' : 'Split View';
+            btn.style.background = splitViewMode ? 
+                'linear-gradient(45deg, #00cc66, #00aa44)' : 
+                'linear-gradient(45deg, #00ff88, #00cc66)';
+        }
+        
+        // Show split view
+        function showSplitView() {
+            clearTerrain();
+            
+            if (beforeModel && afterModel) {
+                // Add both models with offset positions
+                beforeModel.forEach((entity, index) => {
+                    const position = entity.position.getValue(Cesium.JulianDate.now());
+                    const newPosition = Cesium.Cartesian3.add(position, 
+                        new Cesium.Cartesian3(-0.01, 0, 0), new Cesium.Cartesian3());
+                    viewer.entities.add({
+                        position: newPosition,
+                        point: entity.point
+                    });
+                });
+                
+                afterModel.forEach((entity, index) => {
+                    const position = entity.position.getValue(Cesium.JulianDate.now());
+                    const newPosition = Cesium.Cartesian3.add(position, 
+                        new Cesium.Cartesian3(0.01, 0, 0), new Cesium.Cartesian3());
+                    viewer.entities.add({
+                        position: newPosition,
+                        point: entity.point
+                    });
+                });
+            }
+            
+            alert('Split view: Before (left) vs After (right)');
+        }
+        
+        // Animate transition
+        async function animateTransition() {
+            if (animationInProgress) return;
+            
+            animationInProgress = true;
+            const btn = document.getElementById('animateBtn');
+            btn.disabled = true;
+            btn.textContent = 'Animating...';
+            
+            alert('Animating landslide transition...');
+            
+            // Start with before scenario
+            showScenario('before');
+            await delay(1000);
+            
+            // Animate to after scenario
+            showScenario('after');
+            await delay(1000);
+            
+            // Animate back to before
+            showScenario('before');
+            await delay(1000);
+            
+            // Show split view
+            toggleSplitView();
+            await delay(2000);
+            
+            // Return to single view
+            toggleSplitView();
+            showScenario('before');
+            
+            btn.disabled = false;
+            btn.textContent = 'Animate Transition';
+            animationInProgress = false;
+        }
+        
+        // Reset view
+        function resetView() {
+            viewer.camera.setView({
+                destination: Cesium.Cartesian3.fromDegrees(75.7804, 11.2588, 10000),
+                orientation: {
+                    heading: 0.0,
+                    pitch: -Cesium.Math.PI_OVER_TWO,
+                    roll: 0.0
+                }
+            });
+            alert('View reset');
+        }
+        
+        // Toggle wireframe
+        function toggleWireframe() {
+            wireframeMode = !wireframeMode;
+            
+            // Toggle wireframe for all terrain entities
+            viewer.entities.values.forEach(entity => {
+                if (entity.point) {
+                    entity.point.outlineWidth = wireframeMode ? 3 : 1;
+                }
+            });
+            
+            const btn = document.getElementById('wireframeBtn');
+            btn.textContent = wireframeMode ? 'Show Solid' : 'Toggle Wireframe';
+            
+            alert(`Wireframe: ${wireframeMode ? 'ON' : 'OFF'}`);
+        }
+        
+        // Export image
+        async function exportImage() {
+            try {
+                console.log('Starting image export...');
+                
+                // Ensure the scene is rendered
+                viewer.scene.render();
+                
+                // Wait for rendering to complete
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Force a render frame
+                viewer.scene.requestRender();
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                // Capture the scene
+                const canvas = viewer.scene.canvas;
+                console.log('Canvas dimensions:', canvas.width, 'x', canvas.height);
+                
+                // Check if canvas has content
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    console.error('Canvas context is null');
+                    alert('Canvas context error - trying alternative export method');
+                    
+                    // Try direct canvas export without context check
+                    const link = document.createElement('a');
+                    link.download = `landslide_3d_${new Date().toISOString().slice(0, 10)}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    alert('Image exported using alternative method!');
+                    return;
+                }
+                
+                const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const data = imageData.data;
+                
+                // Check if image is mostly black
+                let nonBlackPixels = 0;
+                for (let i = 0; i < data.length; i += 4) {
+                    const r = data[i];
+                    const g = data[i + 1];
+                    const b = data[i + 2];
+                    if (r > 10 || g > 10 || b > 10) {
+                        nonBlackPixels++;
+                    }
+                }
+                
+                console.log('Non-black pixels:', nonBlackPixels);
+                
+                if (nonBlackPixels < 100) {
+                    console.warn('Image appears to be mostly black, trying alternative capture method...');
+                    
+                    // Try using Cesium's built-in screenshot
+                    const screenshot = viewer.scene.canvas.toDataURL('image/png');
+                    if (screenshot && screenshot !== 'data:,') {
+                        const link = document.createElement('a');
+                        link.download = `landslide_3d_${new Date().toISOString().slice(0, 10)}.png`;
+                        link.href = screenshot;
+                        link.click();
+                        alert('Image exported successfully!');
+                        return;
+                    }
+                }
+                
+                // Create download link
+                const link = document.createElement('a');
+                link.download = `landslide_3d_${new Date().toISOString().slice(0, 10)}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                alert('Image exported successfully!');
+                
+            } catch (error) {
+                console.error('Export error:', error);
+                alert('Export failed: ' + error.message);
+            }
+        }
+        
+        // Export comparison
+        async function exportComparison() {
+            try {
+                console.log('Starting comparison export...');
+                
+                // Create a canvas for side-by-side comparison
+                const canvas = document.createElement('canvas');
+                canvas.width = 1600;
+                canvas.height = 800;
+                const ctx = canvas.getContext('2d');
+                
+                // Set background
+                ctx.fillStyle = '#1e1e1e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Show before scenario
+                console.log('Capturing before scenario...');
+                showScenario('before');
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                viewer.scene.render();
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                const beforeCanvas = viewer.scene.canvas;
+                ctx.drawImage(beforeCanvas, 0, 0, 800, 800);
+                
+                // Add before label
+                ctx.fillStyle = 'white';
+                ctx.font = 'bold 24px Arial';
+                ctx.fillText('BEFORE LANDSLIDE', 50, 50);
+                ctx.fillText('(Stable Terrain)', 50, 80);
+                
+                // Show after scenario
+                console.log('Capturing after scenario...');
+                showScenario('after');
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                viewer.scene.render();
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                const afterCanvas = viewer.scene.canvas;
+                ctx.drawImage(afterCanvas, 800, 0, 800, 800);
+                
+                // Add after label
+                ctx.fillText('AFTER LANDSLIDE', 850, 50);
+                ctx.fillText('(Damaged Terrain)', 850, 80);
+                
+                // Add title
+                ctx.fillStyle = '#00ff00';
+                ctx.font = 'bold 32px Arial';
+                ctx.fillText('LANDSLIDE RISK ANALYSIS', 600, 750);
+                
+                // Download the comparison
+                const link = document.createElement('a');
+                link.download = `landslide_comparison_${new Date().toISOString().slice(0, 10)}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                alert('Comparison exported successfully!');
+                
+            } catch (error) {
+                console.error('Comparison export error:', error);
+                alert('Comparison export failed: ' + error.message);
+            }
+        }
+        
+        // Clear terrain
+        function clearTerrain() {
+            // Remove terrain entities (keep prediction entities)
+            const entitiesToRemove = [];
+            viewer.entities.values.forEach(entity => {
+                if (entity.point && !entity.billboard) {
+                    entitiesToRemove.push(entity);
+                }
+            });
+            
+            entitiesToRemove.forEach(entity => {
+                viewer.entities.remove(entity);
+            });
+        }
+        
+        // Utility function for delays
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+        
+        // Initialize the application
+        initializeApp();
+    </script>
+</body>
+</html>

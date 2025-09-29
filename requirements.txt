@@ -1,0 +1,24 @@
+# Python dependencies for GeoTIFF creation and data processing
+rasterio>=1.3.0
+numpy>=1.21.0
+pandas>=1.3.0
+geopandas>=0.12.0
+shapely>=1.8.0
+fiona>=1.8.0
+pyproj>=3.3.0
+requests>=2.28.0
+# google-cloud-storage>=2.7.0  # DEPRECATED - use local storage instead
+# google-cloud-bigquery>=3.10.0  # DEPRECATED - use local storage instead
+scikit-learn>=1.1.0
+matplotlib>=3.5.0
+seaborn>=0.11.0
+jupyter>=1.0.0
+notebook>=6.4.0
+ipykernel>=6.15.0
+
+# 3D Mesh Generation and AR Export
+trimesh>=4.0.0
+pygltflib>=1.15.0
+pyglet>=2.0.0
+scipy>=1.10.0
+Pillow>=9.0.0

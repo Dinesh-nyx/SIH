@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerala Landslide Locations - CesiumJS 3D Viewer</title>
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.111/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.111/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+    <script>
+        // Set your Cesium token
+        Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJkMTVkOGE3NS1kYWMxLTQyYjQtOGQ1OS1mNDIzN2VlY2Q4NDkiLCJpZCI6MzQ1Mjk0LCJpYXQiOjE3NTkwNjU4NTB9.tR13D41sGMlyMB8UtjXVosdyDZAshdq2VSFHdgitQM4';
+    </script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+        }
+        
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        
+        .cesium-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        .controls-panel {
+            width: 400px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .controls-header {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .controls-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .section h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            border-bottom: 1px solid #cbd5e0;
+            padding-bottom: 8px;
+        }
+        
+        .btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            background: #3182ce;
+            transform: translateY(-1px);
+        }
+        
+        .btn-success { background: #48bb78; }
+        .btn-success:hover { background: #38a169; }
+        
+        .btn-danger { background: #f56565; }
+        .btn-danger:hover { background: #e53e3e; }
+        
+        .btn-warning { background: #ed8936; }
+        .btn-warning:hover { background: #dd6b20; }
+        
+        .btn-secondary { background: #718096; }
+        .btn-secondary:hover { background: #4a5568; }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        
+        .location-list {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 10px;
+            background: white;
+        }
+        
+        .location-item {
+            padding: 8px;
+            margin: 5px 0;
+            background: #f8f9fa;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .location-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .location-item.high-risk { border-left-color: #dc3545; }
+        .location-item.medium-risk { border-left-color: #ffc107; }
+        .location-item.low-risk { border-left-color: #28a745; }
+        
+        .status {
+            padding: 12px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        
+        .status.success { background: #c6f6d5; color: #22543d; border: 1px solid #9ae6b4; }
+        .status.error { background: #fed7d7; color: #742a2a; border: 1px solid #feb2b2; }
+        .status.info { background: #bee3f8; color: #2a4365; border: 1px solid #90cdf4; }
+        
+        .info-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 300px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="cesium-container" id="cesiumContainer"></div>
+        
+        <div class="controls-panel">
+            <div class="controls-header">
+                <div class="controls-title">📍 Kerala Landslide Locations</div>
+                <p style="color: #6b7280; margin: 0;">Mark and visualize landslide locations in Kerala</p>
+            </div>
+            
+            <div class="section">
+                <h3>📍 Add New Location</h3>
+                <div class="form-group">
+                    <label for="location-name">Location Name:</label>
+                    <input type="text" id="location-name" placeholder="e.g., Kozhikode Landslide Site">
+                </div>
+                <div class="form-group">
+                    <label for="latitude">Latitude:</label>
+                    <input type="number" id="latitude" step="0.000001" placeholder="10.5" value="10.5">
+                </div>
+                <div class="form-group">
+                    <label for="longitude">Longitude:</label>
+                    <input type="number" id="longitude" step="0.000001" placeholder="76.2" value="76.2">
+                </div>
+                <div class="form-group">
+                    <label for="risk-level">Risk Level:</label>
+                    <select id="risk-level">
+                        <option value="high">🔴 High Risk</option>
+                        <option value="medium">🟡 Medium Risk</option>
+                        <option value="low">🟢 Low Risk</option>
+                    </select>
+                </div>
+                <button onclick="addLocation()" class="btn btn-success">📍 Add Location</button>
+            </div>
+            
+            <div class="section">
+                <h3>🗺️ Predefined Locations</h3>
+                <button onclick="loadKeralaLocations()" class="btn btn-primary">Load Kerala Locations</button>
+                <button onclick="loadHighRiskZones()" class="btn btn-danger">Load High Risk Zones</button>
+                <button onclick="clearAllLocations()" class="btn btn-secondary">Clear All</button>
+            </div>
+            
+            <div class="section">
+                <h3>📍 Saved Locations</h3>
+                <div id="location-list" class="location-list">
+                    <p style="text-align: center; color: #6b7280;">No locations added yet</p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <h3>🎯 View Controls</h3>
+                <button onclick="resetView()" class="btn btn-secondary">Reset View</button>
+                <button onclick="showAllLocations()" class="btn btn-warning">Show All Locations</button>
+                <button onclick="exportMap()" class="btn btn-primary">Export Map</button>
+            </div>
+            
+            <div id="status-message" class="status info hidden">
+                Ready to mark locations
+            </div>
+        </div>
+        
+        <div class="info-panel">
+            <h4>🗺️ Location Information</h4>
+            <p id="location-info">Click on a location to see details</p>
+            <p><strong>Controls:</strong></p>
+            <p>🖱️ Left click + drag: Rotate</p>
+            <p>🖱️ Right click + drag: Pan</p>
+            <p>🖱️ Scroll: Zoom</p>
+            <p>🖱️ Click marker: View details</p>
+        </div>
+    </div>
+
+    <script>
+        class LocationViewer {
+            constructor() {
+                this.viewer = null;
+                this.locations = [];
+                this.currentLocation = null;
+                
+                this.init();
+                this.initEventListeners();
+            }
+            
+            init() {
+                // Initialize Cesium viewer
+                this.viewer = new Cesium.Viewer('cesiumContainer', {
+                    timeline: false,
+                    animation: false,
+                    homeButton: false,
+                    sceneModePicker: false,
+                    baseLayerPicker: false,
+                    navigationHelpButton: false,
+                    fullscreenButton: false,
+                    vrButton: false,
+                    geocoder: false,
+                    infoBox: false,
+                    selectionIndicator: false
+                });
+                
+                // Set initial camera position (Kerala, India)
+                this.viewer.camera.setView({
+                    destination: Cesium.Cartesian3.fromDegrees(76.2, 10.5, 100000),
+                    orientation: {
+                        heading: Cesium.Math.toRadians(0.0),
+                        pitch: Cesium.Math.toRadians(-45.0),
+                        roll: 0.0
+                    }
+                });
+                
+                // Enable basic lighting
+                this.viewer.scene.globe.enableLighting = true;
+                this.viewer.scene.fog.enabled = true;
+                
+                console.log('Location viewer initialized');
+            }
+            
+            initEventListeners() {
+                // Handle entity clicks
+                this.viewer.cesiumWidget.screenSpaceEventHandler.setInputAction((event) => {
+                    const pickedObject = this.viewer.scene.pick(event.position);
+                    if (pickedObject && pickedObject.id) {
+                        this.showLocationDetails(pickedObject.id);
+                    }
+                }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+            }
+            
+            addLocation(name, latitude, longitude, riskLevel) {
+                const location = {
+                    id: Date.now(),
+                    name: name,
+                    latitude: latitude,
+                    longitude: longitude,
+                    riskLevel: riskLevel,
+                    timestamp: new Date().toISOString()
+                };
+                
+                // Add to locations array
+                this.locations.push(location);
+                
+                // Create Cesium entity
+                const entity = this.viewer.entities.add({
+                    id: location.id,
+                    name: location.name,
+                    position: Cesium.Cartesian3.fromDegrees(longitude, latitude, 0),
+                    billboard: {
+                        image: this.getRiskIcon(riskLevel),
+                        scale: 1.0,
+                        verticalOrigin: Cesium.VerticalOrigin.BOTTOM
+                    },
+                    label: {
+                        text: location.name,
+                        font: '14pt sans-serif',
+                        fillColor: this.getRiskColor(riskLevel),
+                        outlineColor: Cesium.Color.BLACK,
+                        outlineWidth: 2,
+                        style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                        pixelOffset: new Cesium.Cartesian2(0, -50)
+                    },
+                    description: this.createLocationDescription(location)
+                });
+                
+                // Update location list
+                this.updateLocationList();
+                
+                this.showStatus(`Location "${name}" added successfully!`, 'success');
+            }
+            
+            getRiskIcon(riskLevel) {
+                const canvas = document.createElement('canvas');
+                canvas.width = 32;
+                canvas.height = 32;
+                const ctx = canvas.getContext('2d');
+                
+                let color = '#28a745'; // Green for low risk
+                if (riskLevel === 'high') color = '#dc3545';
+                else if (riskLevel === 'medium') color = '#ffc107';
+                
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.arc(16, 16, 12, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('📍', 16, 22);
+                
+                return canvas.toDataURL();
+            }
+            
+            getRiskColor(riskLevel) {
+                switch(riskLevel) {
+                    case 'high': return Cesium.Color.RED;
+                    case 'medium': return Cesium.Color.YELLOW;
+                    case 'low': return Cesium.Color.GREEN;
+                    default: return Cesium.Color.WHITE;
+                }
+            }
+            
+            createLocationDescription(location) {
+                return `
+                    <div style="font-family: Arial, sans-serif;">
+                        <h3>📍 ${location.name}</h3>
+                        <p><strong>Coordinates:</strong> ${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}</p>
+                        <p><strong>Risk Level:</strong> ${location.riskLevel.toUpperCase()}</p>
+                        <p><strong>Added:</strong> ${new Date(location.timestamp).toLocaleString()}</p>
+                        <p><strong>Status:</strong> ${this.getRiskStatus(location.riskLevel)}</p>
+                    </div>
+                `;
+            }
+            
+            getRiskStatus(riskLevel) {
+                switch(riskLevel) {
+                    case 'high': return '🚨 Immediate attention required';
+                    case 'medium': return '⚠️ Monitor closely';
+                    case 'low': return '✅ Low priority';
+                    default: return '❓ Unknown';
+                }
+            }
+            
+            showLocationDetails(locationId) {
+                const location = this.locations.find(loc => loc.id === locationId);
+                if (location) {
+                    this.currentLocation = location;
+                    document.getElementById('location-info').innerHTML = `
+                        <strong>📍 ${location.name}</strong><br>
+                        <strong>Coordinates:</strong> ${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}<br>
+                        <strong>Risk Level:</strong> ${location.riskLevel.toUpperCase()}<br>
+                        <strong>Status:</strong> ${this.getRiskStatus(location.riskLevel)}
+                    `;
+                    
+                    // Fly to location
+                    this.viewer.camera.flyTo({
+                        destination: Cesium.Cartesian3.fromDegrees(location.longitude, location.latitude, 5000),
+                        duration: 2.0
+                    });
+                }
+            }
+            
+            updateLocationList() {
+                const listContainer = document.getElementById('location-list');
+                
+                if (this.locations.length === 0) {
+                    listContainer.innerHTML = '<p style="text-align: center; color: #6b7280;">No locations added yet</p>';
+                    return;
+                }
+                
+                listContainer.innerHTML = this.locations.map(location => `
+                    <div class="location-item ${location.riskLevel}-risk" onclick="viewer.showLocationDetails(${location.id})">
+                        <strong>📍 ${location.name}</strong><br>
+                        <small>${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}</small><br>
+                        <small>Risk: ${location.riskLevel.toUpperCase()}</small>
+                    </div>
+                `).join('');
+            }
+            
+            loadKeralaLocations() {
+                const keralaLocations = [
+                    { name: 'Kozhikode Landslide Zone 1', lat: 11.2588, lon: 75.7804, risk: 'high' },
+                    { name: 'Thiruvananthapuram Zone 3', lat: 8.5241, lon: 76.9366, risk: 'medium' },
+                    { name: 'Kochi High Risk Area', lat: 9.9312, lon: 76.2673, risk: 'high' },
+                    { name: 'Thrissur Monitoring Zone', lat: 10.5276, lon: 76.2144, risk: 'low' },
+                    { name: 'Kannur Risk Zone', lat: 11.8745, lon: 75.3704, risk: 'medium' },
+                    { name: 'Palakkad Watch Area', lat: 10.7867, lon: 76.6548, risk: 'low' }
+                ];
+                
+                keralaLocations.forEach(loc => {
+                    this.addLocation(loc.name, loc.lat, loc.lon, loc.risk);
+                });
+                
+                this.showStatus('Kerala locations loaded successfully!', 'success');
+            }
+            
+            loadHighRiskZones() {
+                const highRiskZones = [
+                    { name: '🚨 Critical Zone - Kozhikode', lat: 11.2588, lon: 75.7804, risk: 'high' },
+                    { name: '🚨 Critical Zone - Kochi', lat: 9.9312, lon: 76.2673, risk: 'high' },
+                    { name: '🚨 Critical Zone - Munnar', lat: 10.0889, lon: 77.0595, risk: 'high' },
+                    { name: '🚨 Critical Zone - Wayanad', lat: 11.6850, lon: 76.1319, risk: 'high' }
+                ];
+                
+                highRiskZones.forEach(zone => {
+                    this.addLocation(zone.name, zone.lat, zone.lon, zone.risk);
+                });
+                
+                this.showStatus('High risk zones loaded!', 'success');
+            }
+            
+            clearAllLocations() {
+                this.locations.forEach(location => {
+                    this.viewer.entities.removeById(location.id);
+                });
+                this.locations = [];
+                this.updateLocationList();
+                this.showStatus('All locations cleared', 'info');
+            }
+            
+            showAllLocations() {
+                if (this.locations.length === 0) {
+                    this.showStatus('No locations to show', 'error');
+                    return;
+                }
+                
+                // Calculate bounding box
+                const positions = this.locations.map(loc => 
+                    Cesium.Cartesian3.fromDegrees(loc.longitude, loc.latitude)
+                );
+                
+                this.viewer.camera.flyToBoundingSphere(
+                    Cesium.BoundingSphere.fromPoints(positions),
+                    { duration: 3.0 }
+                );
+                
+                this.showStatus(`Showing ${this.locations.length} locations`, 'success');
+            }
+            
+            resetView() {
+                this.viewer.camera.setView({
+                    destination: Cesium.Cartesian3.fromDegrees(76.2, 10.5, 100000),
+                    orientation: {
+                        heading: Cesium.Math.toRadians(0.0),
+                        pitch: Cesium.Math.toRadians(-45.0),
+                        roll: 0.0
+                    }
+                });
+                this.showStatus('View reset to Kerala', 'success');
+            }
+            
+            exportMap() {
+                try {
+                    const canvas = this.viewer.scene.canvas;
+                    const link = document.createElement('a');
+                    link.download = `kerala_landslide_locations_${new Date().toISOString().slice(0, 10)}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    
+                    this.showStatus('Map exported successfully!', 'success');
+                } catch (error) {
+                    this.showStatus('Export failed: ' + error.message, 'error');
+                }
+            }
+            
+            showStatus(message, type) {
+                const statusEl = document.getElementById('status-message');
+                statusEl.textContent = message;
+                statusEl.className = `status ${type}`;
+                statusEl.classList.remove('hidden');
+                
+                if (type === 'success') {
+                    setTimeout(() => {
+                        statusEl.classList.add('hidden');
+                    }, 3000);
+                }
+            }
+        }
+        
+        // Global functions for button clicks
+        let viewer;
+        
+        function addLocation() {
+            const name = document.getElementById('location-name').value;
+            const lat = parseFloat(document.getElementById('latitude').value);
+            const lon = parseFloat(document.getElementById('longitude').value);
+            const risk = document.getElementById('risk-level').value;
+            
+            if (!name || isNaN(lat) || isNaN(lon)) {
+                viewer.showStatus('Please fill in all fields correctly', 'error');
+                return;
+            }
+            
+            viewer.addLocation(name, lat, lon, risk);
+            
+            // Clear form
+            document.getElementById('location-name').value = '';
+            document.getElementById('latitude').value = '10.5';
+            document.getElementById('longitude').value = '76.2';
+        }
+        
+        function loadKeralaLocations() {
+            viewer.loadKeralaLocations();
+        }
+        
+        function loadHighRiskZones() {
+            viewer.loadHighRiskZones();
+        }
+        
+        function clearAllLocations() {
+            if (confirm('Are you sure you want to clear all locations?')) {
+                viewer.clearAllLocations();
+            }
+        }
+        
+        function showAllLocations() {
+            viewer.showAllLocations();
+        }
+        
+        function resetView() {
+            viewer.resetView();
+        }
+        
+        function exportMap() {
+            viewer.exportMap();
+        }
+        
+        // Initialize the viewer when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Initializing location viewer...');
+            viewer = new LocationViewer();
+        });
+    </script>
+</body>
+</html>
+
+

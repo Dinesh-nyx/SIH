@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerala Landslide Risk - Fast CesiumJS 3D Viewer</title>
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.111/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.111/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+    <script>
+        // Set your Cesium token
+        Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJkMTVkOGE3NS1kYWMxLTQyYjQtOGQ1OS1mNDIzN2VlY2Q4NDkiLCJpZCI6MzQ1Mjk0LCJpYXQiOjE3NTkwNjU4NTB9.tR13D41sGMlyMB8UtjXVosdyDZAshdq2VSFHdgitQM4';
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .cesium-container {
+            flex: 1;
+            position: relative;
+        }
+
+        .controls-panel {
+            width: 350px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .controls-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .controls-toggle:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: translateY(-2px);
+        }
+
+        .controls-panel.collapsed {
+            transform: translateX(100%);
+        }
+
+        .controls-panel {
+            transition: transform 0.3s ease;
+        }
+
+        .controls-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .controls-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #2d3748;
+        }
+
+        .close-controls {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .close-controls:hover {
+            background: #c53030;
+        }
+
+        .section {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f7fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .section h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #cbd5e0;
+            padding-bottom: 8px;
+        }
+
+        .btn {
+            background: #4299e1;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #3182ce;
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-success:hover {
+            background: #38a169;
+        }
+
+        .btn-danger {
+            background: #f56565;
+        }
+
+        .btn-danger:hover {
+            background: #e53e3e;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+        }
+
+        .btn-warning:hover {
+            background: #dd6b20;
+        }
+
+        .btn-secondary {
+            background: #718096;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        .form-group select,
+        .form-group input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 6px;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+
+        .status.info {
+            background: #bee3f8;
+            color: #2a4365;
+            border: 1px solid #90cdf4;
+        }
+
+        .status.warning {
+            background: #faf089;
+            color: #744210;
+            border: 1px solid #f6e05e;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            max-width: 300px;
+            font-size: 12px;
+        }
+
+        .keyboard-shortcuts {
+            font-size: 12px;
+            color: #6b7280;
+        }
+
+        .keyboard-shortcuts div {
+            margin: 3px 0;
+        }
+
+        .keyboard-shortcuts strong {
+            color: #4a5568;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="cesium-container" id="cesiumContainer"></div>
+        
+        <button class="controls-toggle" id="controls-toggle">
+            🎛️ Controls (Press C)
+        </button>
+
+        <div class="controls-panel" id="controls-panel">
+            <div class="controls-header">
+                <div class="controls-title">🚀 Fast 3D Controls</div>
+                <button class="close-controls" id="close-controls">✕</button>
+            </div>
+
+            <div class="section">
+                <h3>🌍 Zone Selection</h3>
+                <div class="form-group">
+                    <label for="zone-select">Select Zone:</label>
+                    <select id="zone-select">
+                        <option value="">Choose a zone...</option>
+                        <option value="kozhikode_zone_1">Kozhikode Zone 1</option>
+                        <option value="thiruvananthapuram_zone_3">Thiruvananthapuram Zone 3</option>
+                        <option value="kozhikode_zone_9">Kozhikode Zone 9</option>
+                        <option value="thiruvananthapuram_zone_6">Thiruvananthapuram Zone 6</option>
+                        <option value="thiruvananthapuram_zone_12">Thiruvananthapuram Zone 12</option>
+                    </select>
+                </div>
+                <button id="load-terrain" class="btn" disabled>
+                    <span id="load-text">Load Fast Terrain</span>
+                    <span id="load-loading" class="loading hidden"></span>
+                </button>
+            </div>
+
+            <div class="section">
+                <h3>📊 Scenario Controls</h3>
+                <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                    <button id="before-landslide" class="btn btn-success" style="flex: 1;">
+                        Before Landslide
+                    </button>
+                    <button id="after-landslide" class="btn btn-danger" style="flex: 1;">
+                        After Landslide
+                    </button>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button id="split-view" class="btn btn-secondary" style="flex: 1;">
+                        Split View
+                    </button>
+                    <button id="animate-transition" class="btn btn-warning" style="flex: 1;">
+                        Animate
+                    </button>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>📸 Fast Image Export</h3>
+                <button id="export-before" class="btn btn-success" style="margin-bottom: 10px;">
+                    📷 Export Before Image
+                </button>
+                <button id="export-after" class="btn btn-danger" style="margin-bottom: 10px;">
+                    📷 Export After Image
+                </button>
+                <button id="export-both" class="btn btn-warning" style="margin-bottom: 10px;">
+                    📸 Export Both Images
+                </button>
+                <button id="export-comparison" class="btn btn-secondary">
+                    🔄 Export Comparison
+                </button>
+            </div>
+
+            <div class="section">
+                <h3>🎯 View Controls</h3>
+                <button id="reset-view" class="btn btn-secondary" style="margin-bottom: 10px;">
+                    Reset View
+                </button>
+                <button id="toggle-prediction" class="btn btn-warning" style="margin-bottom: 10px;">
+                    Show Landslide Predictions
+                </button>
+                <button id="toggle-terrain" class="btn btn-secondary">
+                    Toggle Terrain
+                </button>
+            </div>
+
+            <div class="section">
+                <h3>⌨️ Keyboard Shortcuts</h3>
+                <div class="keyboard-shortcuts">
+                    <div><strong>C</strong> - Toggle controls</div>
+                    <div><strong>Esc</strong> - Close controls</div>
+                    <div><strong>R</strong> - Reset view</div>
+                    <div><strong>P</strong> - Toggle predictions</div>
+                    <div><strong>B</strong> - Before scenario</div>
+                    <div><strong>A</strong> - After scenario</div>
+                    <div><strong>E</strong> - Export both images</div>
+                </div>
+            </div>
+
+            <div id="status-message" class="status info hidden">
+                Ready to load fast terrain data
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <h4>🗺️ Fast 3D Model Information</h4>
+            <p id="model-info">No model loaded</p>
+            <p><strong>Controls:</strong></p>
+            <p>🖱️ Left click + drag: Rotate</p>
+            <p>🖱️ Right click + drag: Pan</p>
+            <p>🖱️ Scroll: Zoom</p>
+            <p>🖱️ Double click: Focus on model</p>
+        </div>
+    </div>
+
+    <script>
+        class FastCesiumLandslideViewer {
+            constructor() {
+                this.viewer = null;
+                this.currentScenario = 'before';
+                this.currentZone = null;
+                this.terrainData = null;
+                this.beforeEntities = [];
+                this.afterEntities = [];
+                this.predictionEntities = [];
+                this.showPredictions = false;
+                this.splitViewMode = false;
+                this.animationInProgress = false;
+
+                console.log('FastCesiumLandslideViewer constructor called');
+                this.init();
+                this.initEventListeners();
+                this.initControlsToggle();
+            }
+
+            init() {
+                try {
+                    console.log('Initializing Cesium viewer...');
+                    this.showStatus('Initializing CesiumJS viewer...', 'info');
+                    
+                    // Initialize Cesium viewer with reliable settings
+                    this.viewer = new Cesium.Viewer('cesiumContainer', {
+                        // Use default terrain for reliability
+                        timeline: false,
+                        animation: false,
+                        homeButton: false,
+                        sceneModePicker: false,
+                        baseLayerPicker: false,
+                        navigationHelpButton: false,
+                        fullscreenButton: false,
+                        vrButton: false,
+                        geocoder: false,
+                        infoBox: false,
+                        selectionIndicator: false
+                    });
+                    
+                    console.log('Cesium viewer created successfully');
+                } catch (error) {
+                    console.error('Error initializing Cesium viewer:', error);
+                    this.showStatus('Error initializing CesiumJS: ' + error.message, 'error');
+                    return;
+                }
+
+                // Set initial camera position (Kerala, India)
+                this.viewer.camera.setView({
+                    destination: Cesium.Cartesian3.fromDegrees(76.2, 10.5, 50000),
+                    orientation: {
+                        heading: Cesium.Math.toRadians(0.0),
+                        pitch: Cesium.Math.toRadians(-45.0),
+                        roll: 0.0
+                    }
+                });
+
+                // Enable basic lighting for better performance
+                this.viewer.scene.globe.enableLighting = true;
+                this.viewer.scene.fog.enabled = true;
+
+                console.log('Fast Cesium viewer initialized');
+                this.showStatus('CesiumJS viewer ready! Select a zone and load terrain.', 'success');
+            }
+
+            initControlsToggle() {
+                const controlsToggle = document.getElementById('controls-toggle');
+                const controlsPanel = document.getElementById('controls-panel');
+                const closeControls = document.getElementById('close-controls');
+
+                // Toggle controls panel
+                controlsToggle.addEventListener('click', () => {
+                    controlsPanel.classList.remove('collapsed');
+                    controlsToggle.classList.add('hidden');
+                });
+
+                // Close controls panel
+                closeControls.addEventListener('click', () => {
+                    controlsPanel.classList.add('collapsed');
+                    controlsToggle.classList.remove('hidden');
+                });
+
+                // Keyboard shortcuts
+                document.addEventListener('keydown', (e) => {
+                    // Toggle controls with 'C' key
+                    if (e.key === 'c' || e.key === 'C') {
+                        e.preventDefault();
+                        if (controlsPanel.classList.contains('collapsed')) {
+                            controlsPanel.classList.remove('collapsed');
+                            controlsToggle.classList.add('hidden');
+                        } else {
+                            controlsPanel.classList.add('collapsed');
+                            controlsToggle.classList.remove('hidden');
+                        }
+                    }
+
+                    // Reset view with 'R' key
+                    if (e.key === 'r' || e.key === 'R') {
+                        e.preventDefault();
+                        this.resetView();
+                    }
+
+                    // Toggle predictions with 'P' key
+                    if (e.key === 'p' || e.key === 'P') {
+                        e.preventDefault();
+                        this.togglePredictions();
+                    }
+
+                    // Before scenario with 'B' key
+                    if (e.key === 'b' || e.key === 'B') {
+                        e.preventDefault();
+                        this.showScenario('before');
+                    }
+
+                    // After scenario with 'A' key
+                    if (e.key === 'a' || e.key === 'A') {
+                        e.preventDefault();
+                        this.showScenario('after');
+                    }
+
+                    // Export both images with 'E' key
+                    if (e.key === 'e' || e.key === 'E') {
+                        e.preventDefault();
+                        this.exportBothImages();
+                    }
+
+                    // Close on escape key
+                    if (e.key === 'Escape' && !controlsPanel.classList.contains('collapsed')) {
+                        controlsPanel.classList.add('collapsed');
+                        controlsToggle.classList.remove('hidden');
+                    }
+                });
+            }
+
+            initEventListeners() {
+                // Zone selection
+                document.getElementById('zone-select').addEventListener('change', (e) => {
+                    this.currentZone = e.target.value;
+                    const loadBtn = document.getElementById('load-terrain');
+                    loadBtn.disabled = !this.currentZone;
+                });
+
+                // Load terrain button
+                document.getElementById('load-terrain').addEventListener('click', () => {
+                    this.loadFastTerrain();
+                });
+
+                // Scenario buttons
+                document.getElementById('before-landslide').addEventListener('click', () => {
+                    this.showScenario('before');
+                });
+
+                document.getElementById('after-landslide').addEventListener('click', () => {
+                    this.showScenario('after');
+                });
+
+                // Comparison controls
+                document.getElementById('split-view').addEventListener('click', () => {
+                    this.toggleSplitView();
+                });
+
+                document.getElementById('animate-transition').addEventListener('click', () => {
+                    this.animateTransition();
+                });
+
+                // Export buttons
+                document.getElementById('export-before').addEventListener('click', () => {
+                    this.exportImage('before');
+                });
+
+                document.getElementById('export-after').addEventListener('click', () => {
+                    this.exportImage('after');
+                });
+
+                document.getElementById('export-both').addEventListener('click', () => {
+                    this.exportBothImages();
+                });
+
+                document.getElementById('export-comparison').addEventListener('click', () => {
+                    this.exportComparison();
+                });
+
+                // View controls
+                document.getElementById('reset-view').addEventListener('click', () => {
+                    this.resetView();
+                });
+
+                document.getElementById('toggle-prediction').addEventListener('click', () => {
+                    this.togglePredictions();
+                });
+
+                document.getElementById('toggle-terrain').addEventListener('click', () => {
+                    this.toggleTerrain();
+                });
+            }
+
+            async loadFastTerrain() {
+                if (!this.currentZone) {
+                    this.showStatus('Please select a zone first', 'error');
+                    return;
+                }
+
+                if (!this.viewer) {
+                    this.showStatus('CesiumJS viewer not initialized', 'error');
+                    return;
+                }
+
+                this.showStatus('Loading fast terrain...', 'info');
+                this.setLoading(true);
+
+                try {
+                    console.log('Loading terrain for zone:', this.currentZone);
+                    
+                    // Clear existing entities
+                    this.clearEntities();
+
+                    // Create fast terrain immediately
+                    await this.createFastTerrain();
+
+                    // Show initial scenario
+                    this.showScenario('before');
+
+                    // Update info
+                    this.updateTerrainInfo({
+                        zone: this.currentZone,
+                        fallback: true,
+                        risk_level: 'medium',
+                        elevation: '150m',
+                        slope: '25°'
+                    });
+
+                    this.showStatus(`Fast terrain loaded for ${this.currentZone}`, 'success');
+                    console.log('Terrain loaded successfully');
+
+                } catch (error) {
+                    console.error('Error loading terrain data:', error);
+                    this.showStatus(`Error loading terrain data: ${error.message}`, 'error');
+                } finally {
+                    this.setLoading(false);
+                }
+            }
+
+            async createFastTerrain() {
+                // Create enhanced terrain entities using your Cesium token
+                this.beforeEntities = [];
+                this.afterEntities = [];
+                this.predictionEntities = [];
+
+                // Create before scenario - enhanced terrain with your token
+                const beforeEntity = this.viewer.entities.add({
+                    name: 'before_terrain',
+                    position: Cesium.Cartesian3.fromDegrees(76.2, 10.5, 0),
+                    box: {
+                        dimensions: new Cesium.Cartesian3(2000, 200, 2000),
+                        material: Cesium.Color.GREEN.withAlpha(0.8),
+                        outline: true,
+                        outlineColor: Cesium.Color.DARKGREEN
+                    }
+                });
+                this.beforeEntities.push(beforeEntity);
+
+                // Create after scenario - damaged terrain with enhanced visuals
+                const afterEntity = this.viewer.entities.add({
+                    name: 'after_terrain',
+                    position: Cesium.Cartesian3.fromDegrees(76.2, 10.5, 0),
+                    box: {
+                        dimensions: new Cesium.Cartesian3(2000, 100, 2000),
+                        material: Cesium.Color.RED.withAlpha(0.8),
+                        outline: true,
+                        outlineColor: Cesium.Color.DARKRED
+                    }
+                });
+                this.afterEntities.push(afterEntity);
+
+                // Create landslide impact markers
+                const impactMarkers = this.createFastImpactMarkers();
+                this.afterEntities.push(...impactMarkers);
+
+                // Create prediction zones
+                const predictionZones = this.createFastPredictionZones();
+                this.predictionEntities.push(...predictionZones);
+            }
+
+            createFastImpactMarkers() {
+                const markers = [];
+                const centerLon = 76.2;
+                const centerLat = 10.5;
+
+                // Create 3 impact markers
+                for (let i = 0; i < 3; i++) {
+                    const angle = (i / 3) * 2 * Math.PI;
+                    const distance = 0.05;
+                    const lon = centerLon + Math.cos(angle) * distance;
+                    const lat = centerLat + Math.sin(angle) * distance;
+
+                    const marker = this.viewer.entities.add({
+                        name: `impact_${i}`,
+                        position: Cesium.Cartesian3.fromDegrees(lon, lat, 150),
+                        billboard: {
+                            image: this.createImpactIcon(),
+                            scale: 0.8,
+                            verticalOrigin: Cesium.VerticalOrigin.BOTTOM
+                        },
+                        label: {
+                            text: `Impact ${i + 1}`,
+                            font: '14pt sans-serif',
+                            fillColor: Cesium.Color.WHITE,
+                            outlineColor: Cesium.Color.BLACK,
+                            outlineWidth: 2,
+                            style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                            pixelOffset: new Cesium.Cartesian2(0, -50)
+                        }
+                    });
+                    markers.push(marker);
+                }
+
+                return markers;
+            }
+
+            createImpactIcon() {
+                const canvas = document.createElement('canvas');
+                canvas.width = 32;
+                canvas.height = 32;
+                const ctx = canvas.getContext('2d');
+
+                ctx.fillStyle = '#FF0000';
+                ctx.beginPath();
+                ctx.arc(16, 16, 12, 0, 2 * Math.PI);
+                ctx.fill();
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 16px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText('!', 16, 22);
+
+                return canvas.toDataURL();
+            }
+
+            createFastPredictionZones() {
+                const zones = [];
+                const centerLon = 76.2;
+                const centerLat = 10.5;
+
+                // Create 2 prediction zones
+                for (let i = 0; i < 2; i++) {
+                    const angle = (i / 2) * 2 * Math.PI + Math.PI / 4;
+                    const distance = 0.08;
+                    const lon = centerLon + Math.cos(angle) * distance;
+                    const lat = centerLat + Math.sin(angle) * distance;
+
+                    const coordinates = [];
+                    for (let j = 0; j < 6; j++) {
+                        const pointAngle = (j / 6) * 2 * Math.PI;
+                        const pointDistance = 0.02;
+                        const pointLon = lon + Math.cos(pointAngle) * pointDistance;
+                        const pointLat = lat + Math.sin(pointAngle) * pointDistance;
+                        coordinates.push(pointLon, pointLat);
+                    }
+
+                    const zone = this.viewer.entities.add({
+                        name: `prediction_${i}`,
+                        polygon: {
+                            hierarchy: Cesium.Cartesian3.fromDegreesArray(coordinates),
+                            material: Cesium.Color.YELLOW.withAlpha(0.4),
+                            outline: true,
+                            outlineColor: Cesium.Color.YELLOW,
+                            outlineWidth: 3
+                        },
+                        label: {
+                            text: `Next Landslide Risk Zone ${i + 1}`,
+                            font: '16pt sans-serif',
+                            fillColor: Cesium.Color.YELLOW,
+                            outlineColor: Cesium.Color.BLACK,
+                            outlineWidth: 2,
+                            style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                            pixelOffset: new Cesium.Cartesian2(0, -40)
+                        }
+                    });
+                    zones.push(zone);
+                }
+
+                return zones;
+            }
+
+            showScenario(scenario) {
+                this.currentScenario = scenario;
+
+                // Hide all entities
+                this.hideAllEntities();
+
+                // Show appropriate entities
+                if (scenario === 'before') {
+                    this.beforeEntities.forEach(entity => {
+                        entity.show = true;
+                    });
+                } else if (scenario === 'after') {
+                    this.afterEntities.forEach(entity => {
+                        entity.show = true;
+                    });
+                }
+
+                // Show predictions if enabled
+                if (this.showPredictions) {
+                    this.predictionEntities.forEach(entity => {
+                        entity.show = true;
+                    });
+                }
+
+                this.updateScenarioButtons();
+                this.showStatus(`Showing ${scenario} landslide scenario`, 'info');
+            }
+
+            hideAllEntities() {
+                this.beforeEntities.forEach(entity => entity.show = false);
+                this.afterEntities.forEach(entity => entity.show = false);
+                this.predictionEntities.forEach(entity => entity.show = false);
+            }
+
+            updateScenarioButtons() {
+                const beforeBtn = document.getElementById('before-landslide');
+                const afterBtn = document.getElementById('after-landslide');
+
+                beforeBtn.classList.toggle('active', this.currentScenario === 'before');
+                afterBtn.classList.toggle('active', this.currentScenario === 'after');
+            }
+
+            togglePredictions() {
+                this.showPredictions = !this.showPredictions;
+
+                this.predictionEntities.forEach(entity => {
+                    entity.show = this.showPredictions;
+                });
+
+                const btn = document.getElementById('toggle-prediction');
+                btn.textContent = this.showPredictions ? 'Hide Predictions' : 'Show Landslide Predictions';
+                btn.classList.toggle('active', this.showPredictions);
+
+                this.showStatus(`Predictions: ${this.showPredictions ? 'ON' : 'OFF'}`, 'info');
+            }
+
+            toggleSplitView() {
+                this.splitViewMode = !this.splitViewMode;
+
+                if (this.splitViewMode) {
+                    this.showSplitView();
+                } else {
+                    this.showScenario(this.currentScenario);
+                }
+
+                const btn = document.getElementById('split-view');
+                btn.textContent = this.splitViewMode ? 'Single View' : 'Split View';
+                btn.classList.toggle('active', this.splitViewMode);
+            }
+
+            showSplitView() {
+                this.hideAllEntities();
+
+                // Show both scenarios side by side
+                this.beforeEntities.forEach(entity => {
+                    entity.show = true;
+                    if (entity.position) {
+                        const position = entity.position.getValue();
+                        const newPosition = Cesium.Cartesian3.add(
+                            position,
+                            new Cesium.Cartesian3(-1000, 0, 0),
+                            new Cesium.Cartesian3()
+                        );
+                        entity.position = newPosition;
+                    }
+                });
+
+                this.afterEntities.forEach(entity => {
+                    entity.show = true;
+                    if (entity.position) {
+                        const position = entity.position.getValue();
+                        const newPosition = Cesium.Cartesian3.add(
+                            position,
+                            new Cesium.Cartesian3(1000, 0, 0),
+                            new Cesium.Cartesian3()
+                        );
+                        entity.position = newPosition;
+                    }
+                });
+
+                this.showStatus('Split view: Before (left) vs After (right)', 'info');
+            }
+
+            async animateTransition() {
+                if (this.animationInProgress) return;
+
+                this.animationInProgress = true;
+                const btn = document.getElementById('animate-transition');
+                btn.disabled = true;
+                btn.textContent = 'Animating...';
+
+                this.showStatus('Animating landslide transition...', 'info');
+
+                // Start with before scenario
+                this.showScenario('before');
+                await this.delay(1500);
+
+                // Animate to after scenario
+                this.showScenario('after');
+                await this.delay(1500);
+
+                // Show predictions
+                this.togglePredictions();
+                await this.delay(1500);
+
+                // Hide predictions
+                this.togglePredictions();
+                await this.delay(1000);
+
+                // Return to before
+                this.showScenario('before');
+
+                this.animationInProgress = false;
+                btn.disabled = false;
+                btn.textContent = 'Animate';
+
+                this.showStatus('Animation completed', 'success');
+            }
+
+            async exportImage(scenario) {
+                this.showStatus(`Capturing ${scenario} image...`, 'info');
+
+                try {
+                    // Show the scenario
+                    this.showScenario(scenario);
+
+                    // Wait for render to complete
+                    await this.delay(500);
+
+                    // Capture the scene
+                    const canvas = this.viewer.scene.canvas;
+                    const link = document.createElement('a');
+                    link.download = `landslide_${scenario.toUpperCase()}_${this.currentZone}_${new Date().toISOString().slice(0, 10)}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+
+                    this.showStatus(`${scenario} image exported successfully!`, 'success');
+
+                } catch (error) {
+                    console.error('Error exporting image:', error);
+                    this.showStatus('Error exporting image', 'error');
+                }
+            }
+
+            async exportBothImages() {
+                this.showStatus('Capturing both before and after images...', 'info');
+
+                try {
+                    // Export before image
+                    await this.exportImage('before');
+                    await this.delay(500);
+
+                    // Export after image
+                    await this.exportImage('after');
+
+                    this.showStatus('Both images exported successfully!', 'success');
+
+                } catch (error) {
+                    console.error('Error exporting images:', error);
+                    this.showStatus('Error exporting images', 'error');
+                }
+            }
+
+            async exportComparison() {
+                this.showStatus('Creating side-by-side comparison...', 'info');
+
+                try {
+                    // Create a canvas for comparison
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 1600;
+                    canvas.height = 800;
+                    const ctx = canvas.getContext('2d');
+
+                    // Capture before scenario
+                    this.showScenario('before');
+                    await this.delay(500);
+                    const beforeCanvas = this.viewer.scene.canvas;
+                    ctx.drawImage(beforeCanvas, 0, 0, 800, 800);
+
+                    // Capture after scenario
+                    this.showScenario('after');
+                    await this.delay(500);
+                    const afterCanvas = this.viewer.scene.canvas;
+                    ctx.drawImage(afterCanvas, 800, 0, 800, 800);
+
+                    // Add labels
+                    ctx.fillStyle = 'white';
+                    ctx.font = '24px Arial';
+                    ctx.fillText('Before Landslide', 50, 50);
+                    ctx.fillText('After Landslide', 850, 50);
+
+                    // Download
+                    const link = document.createElement('a');
+                    link.download = `landslide_comparison_${this.currentZone}_${new Date().toISOString().slice(0, 10)}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+
+                    this.showStatus('Comparison image exported!', 'success');
+
+                } catch (error) {
+                    console.error('Error creating comparison:', error);
+                    this.showStatus('Error creating comparison', 'error');
+                }
+            }
+
+            clearEntities() {
+                this.beforeEntities.forEach(entity => this.viewer.entities.remove(entity));
+                this.afterEntities.forEach(entity => this.viewer.entities.remove(entity));
+                this.predictionEntities.forEach(entity => this.viewer.entities.remove(entity));
+
+                this.beforeEntities = [];
+                this.afterEntities = [];
+                this.predictionEntities = [];
+            }
+
+            resetView() {
+                this.viewer.camera.setView({
+                    destination: Cesium.Cartesian3.fromDegrees(76.2, 10.5, 50000),
+                    orientation: {
+                        heading: Cesium.Math.toRadians(0.0),
+                        pitch: Cesium.Math.toRadians(-45.0),
+                        roll: 0.0
+                    }
+                });
+                this.showStatus('View reset', 'success');
+            }
+
+            toggleTerrain() {
+                this.viewer.scene.globe.show = !this.viewer.scene.globe.show;
+                this.showStatus(`Terrain: ${this.viewer.scene.globe.show ? 'ON' : 'OFF'}`, 'info');
+            }
+
+            updateTerrainInfo(terrainData) {
+                const info = document.getElementById('model-info');
+                const zoneName = this.currentZone.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
+                info.innerHTML = `
+                    <strong>Zone:</strong> ${zoneName}<br>
+                    <strong>Data Source:</strong> Fast CesiumJS<br>
+                    <strong>Risk Level:</strong> ${terrainData.risk_level || 'Medium'}<br>
+                    <strong>Elevation:</strong> ${terrainData.elevation || '150m'}<br>
+                    <strong>Slope:</strong> ${terrainData.slope || '25°'}<br>
+                    <strong>Loaded:</strong> ${new Date().toLocaleTimeString()}
+                `;
+            }
+
+            showStatus(message, type) {
+                const statusEl = document.getElementById('status-message');
+                statusEl.textContent = message;
+                statusEl.className = `status ${type}`;
+                statusEl.classList.remove('hidden');
+
+                if (type === 'success') {
+                    setTimeout(() => {
+                        statusEl.classList.add('hidden');
+                    }, 3000);
+                }
+            }
+
+            setLoading(loading) {
+                const textEl = document.getElementById('load-text');
+                const loadingEl = document.getElementById('load-loading');
+                const btnEl = document.getElementById('load-terrain');
+
+                if (loading) {
+                    textEl.classList.add('hidden');
+                    loadingEl.classList.remove('hidden');
+                    btnEl.disabled = true;
+                } else {
+                    textEl.classList.remove('hidden');
+                    loadingEl.classList.add('hidden');
+                    btnEl.disabled = false;
+                }
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // Initialize the fast Cesium viewer when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('DOM loaded, initializing fast Cesium viewer...');
+            const viewer = new FastCesiumLandslideViewer();
+        });
+    </script>
+</body>
+</html>

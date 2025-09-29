@@ -1,0 +1,54 @@
+{
+  "data_sources": {
+    "satellite": {
+      "google_earth_engine": {
+        "enabled": true,
+        "collections": {
+          "sentinel2": "COPERNICUS/S2_SR",
+          "landsat8": "LANDSAT/LC08/C02/T1_L2",
+          "elevation": "USGS/SRTMGL1_003"
+        },
+        "indices": {
+          "ndvi": ["B8", "B4"],
+          "ndwi": ["B3", "B8"],
+          "bsi": ["B11", "B4", "B8", "B2"]
+        }
+      }
+    },
+    "weather": {
+      "openweathermap": {
+        "enabled": true,
+        "api_key_required": true,
+        "endpoints": {
+          "current": "https://api.openweathermap.org/data/2.5/weather",
+          "forecast": "https://api.openweathermap.org/data/2.5/forecast"
+        }
+      },
+      "weather_api": {
+        "enabled": true,
+        "api_key_required": true,
+        "endpoints": {
+          "current": "https://api.weatherapi.com/v1/current.json",
+          "forecast": "https://api.weatherapi.com/v1/forecast.json"
+        }
+      }
+    },
+    "forecast": {
+      "meteomatics": {
+        "enabled": false,
+        "api_key_required": true,
+        "endpoints": {
+          "precipitation": "https://api.meteomatics.com/2024-01-01T00:00:00Z--2024-01-07T00:00:00Z:PT1H/precip_1h:mm/11.6854,76.1320/json"
+        }
+      }
+    }
+  },
+  "real_time_settings": {
+    "update_interval_minutes": 15,
+    "cache_duration_minutes": 30,
+    "max_retries": 3,
+    "timeout_seconds": 30
+  },
+  "sample_data_disabled": true,
+  "note": "All sample data has been removed. System now requires real-time data sources only."
+}

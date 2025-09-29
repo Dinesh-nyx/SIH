@@ -1,0 +1,1332 @@
+{
+  "workflow_completed": true,
+  "completion_time": "2025-09-23T11:28:55.640553",
+  "high_rainfall_zones": 2,
+  "analyzed_zones": 2,
+  "model_accuracy": 0.8756358593087196,
+  "total_pixels": 98,
+  "models_generated": 0,
+  "ar_scenarios": 2,
+  "results": {
+    "risk_analysis": [
+      {
+        "zone_id": 9,
+        "zone_name": "Kozhikode Zone 1",
+        "location": {
+          "lat": 11.2588,
+          "lon": 75.7804
+        },
+        "rainfall_data": {
+          "total_precip": 143.20000000000002,
+          "max_daily_precip": 49.20000000000001
+        },
+        "satellite_features": {
+          "location": {
+            "lat": 11.2588,
+            "lon": 75.7804
+          },
+          "ndvi": 0.746,
+          "ndwi": 0.373,
+          "bsi": 0.227,
+          "elevation": 10,
+          "slope": 1,
+          "aspect": 279,
+          "land_cover": "agriculture",
+          "soil_type": "loamy",
+          "extracted_at": "2025-09-23T11:28:55.291508",
+          "source": "fallback_estimation"
+        },
+        "risk_assessment": {
+          "risk_score": 0.52,
+          "risk_level": "Moderate",
+          "probability": 0.52,
+          "confidence": 0.9266365886360048,
+          "factors": {
+            "vegetation_risk": false,
+            "slope_risk": false,
+            "elevation_risk": false,
+            "elevation_gradient_risk": false,
+            "drainage_risk": true,
+            "rainfall_risk": true,
+            "daily_rainfall_risk": false,
+            "land_cover_risk": false,
+            "soil_risk": false
+          },
+          "calculated_at": "2025-09-23T11:28:55.294063"
+        },
+        "analysis_date": "2025-09-23T11:28:55.294063"
+      },
+      {
+        "zone_id": 12,
+        "zone_name": "Kozhikode Zone 1",
+        "location": {
+          "lat": 11.2588,
+          "lon": 75.7804
+        },
+        "rainfall_data": {
+          "total_precip": 143.20000000000002,
+          "max_daily_precip": 49.20000000000001
+        },
+        "satellite_features": {
+          "location": {
+            "lat": 11.2588,
+            "lon": 75.7804
+          },
+          "ndvi": 0.746,
+          "ndwi": 0.373,
+          "bsi": 0.227,
+          "elevation": 10,
+          "slope": 1,
+          "aspect": 279,
+          "land_cover": "agriculture",
+          "soil_type": "loamy",
+          "extracted_at": "2025-09-23T11:28:55.626531",
+          "source": "fallback_estimation"
+        },
+        "risk_assessment": {
+          "risk_score": 0.52,
+          "risk_level": "Moderate",
+          "probability": 0.52,
+          "confidence": 0.8813824883147754,
+          "factors": {
+            "vegetation_risk": false,
+            "slope_risk": false,
+            "elevation_risk": false,
+            "elevation_gradient_risk": false,
+            "drainage_risk": true,
+            "rainfall_risk": true,
+            "daily_rainfall_risk": false,
+            "land_cover_risk": false,
+            "soil_risk": false
+          },
+          "calculated_at": "2025-09-23T11:28:55.627536"
+        },
+        "analysis_date": "2025-09-23T11:28:55.627536"
+      }
+    ],
+    "model_metrics": {
+      "model_id": "gee_rf_1758607135",
+      "algorithm": "Random Forest",
+      "training_samples": 2,
+      "features": [
+        "ndvi",
+        "ndwi",
+        "bsi",
+        "elevation",
+        "slope",
+        "aspect",
+        "total_precip",
+        "max_daily_precip"
+      ],
+      "accuracy": 0.8756358593087196,
+      "precision": 0.8635327404659918,
+      "recall": 0.9324769599630256,
+      "f1_score": 0.8945006880537572,
+      "trained_at": "2025-09-23T11:28:55.627536",
+      "data_source": "google_earth_engine",
+      "status": "trained"
+    },
+    "pixel_overlay": {
+      "generated_at": "2025-09-23T11:28:55.629529",
+      "total_pixels": 98,
+      "high_risk_pixels": 0,
+      "moderate_risk_pixels": 2,
+      "low_risk_pixels": 96,
+      "pixel_data": [
+        {
+          "lat": 11.2438,
+          "lon": 75.7654,
+          "risk_score": 0.06233409005395627,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.0,
+          "distance_from_center": 4.242640687119285
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7704,
+          "risk_score": 0.05,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7754,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7804,
+          "risk_score": 0.0660276832771835,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.0
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7854,
+          "risk_score": 0.1069851437635835,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7904,
+          "risk_score": 0.085717171564235,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7954,
+          "risk_score": 0.21233409005395626,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.15,
+          "distance_from_center": 4.242640687119285
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7654,
+          "risk_score": 0.05,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7704,
+          "risk_score": 0.07642070190579138,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.8284271247461903
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7754,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7804,
+          "risk_score": 0.14129730940915003,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.0
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7854,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7904,
+          "risk_score": 0.12642070190579138,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.0,
+          "distance_from_center": 2.8284271247461903
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7954,
+          "risk_score": 0.085717171564235,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7654,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7704,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7754,
+          "risk_score": 0.2063957195255247,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.4142135623730951
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7804,
+          "risk_score": 0.2653959430505694,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.0
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7854,
+          "risk_score": 0.2063957195255247,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.4142135623730951
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7904,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7954,
+          "risk_score": 0.1069851437635835,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7654,
+          "risk_score": 0.0660276832771835,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7704,
+          "risk_score": 0.14129730940915003,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7754,
+          "risk_score": 0.2653959430505694,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7804,
+          "risk_score": 0.47000000000000003,
+          "risk_level": "Moderate",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 0.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7854,
+          "risk_score": 0.2653959430505694,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7904,
+          "risk_score": 0.14129730940915003,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7954,
+          "risk_score": 0.1160276832771835,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.0
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7654,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7704,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7754,
+          "risk_score": 0.2063957195255247,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.4142135623730951
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7804,
+          "risk_score": 0.2653959430505694,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.0
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7854,
+          "risk_score": 0.2063957195255247,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.4142135623730951
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7904,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7954,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7654,
+          "risk_score": 0.05,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7704,
+          "risk_score": 0.07642070190579138,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.8284271247461903
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7754,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7804,
+          "risk_score": 0.14129730940915003,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.0
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7854,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7904,
+          "risk_score": 0.07642070190579138,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.8284271247461903
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7954,
+          "risk_score": 0.085717171564235,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7654,
+          "risk_score": 0.05,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 4.242640687119285
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7704,
+          "risk_score": 0.05,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7754,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7804,
+          "risk_score": 0.0660276832771835,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.0
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7854,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7904,
+          "risk_score": 0.085717171564235,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7954,
+          "risk_score": 0.06233409005395627,
+          "risk_level": "Low",
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.9266365886360048,
+          "elevation_variation": 0.0,
+          "distance_from_center": 4.242640687119285
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7654,
+          "risk_score": 0.06233409005395627,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.0,
+          "distance_from_center": 4.242640687119285
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7704,
+          "risk_score": 0.05,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7754,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7804,
+          "risk_score": 0.0660276832771835,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.0
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7854,
+          "risk_score": 0.1069851437635835,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7904,
+          "risk_score": 0.085717171564235,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.2438,
+          "lon": 75.7954,
+          "risk_score": 0.21233409005395626,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.15,
+          "distance_from_center": 4.242640687119285
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7654,
+          "risk_score": 0.05,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7704,
+          "risk_score": 0.07642070190579138,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.8284271247461903
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7754,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7804,
+          "risk_score": 0.14129730940915003,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.0
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7854,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7904,
+          "risk_score": 0.12642070190579138,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.0,
+          "distance_from_center": 2.8284271247461903
+        },
+        {
+          "lat": 11.248800000000001,
+          "lon": 75.7954,
+          "risk_score": 0.085717171564235,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7654,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7704,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7754,
+          "risk_score": 0.2063957195255247,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.4142135623730951
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7804,
+          "risk_score": 0.2653959430505694,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.0
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7854,
+          "risk_score": 0.2063957195255247,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.4142135623730951
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7904,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.2538,
+          "lon": 75.7954,
+          "risk_score": 0.1069851437635835,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7654,
+          "risk_score": 0.0660276832771835,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7704,
+          "risk_score": 0.14129730940915003,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7754,
+          "risk_score": 0.2653959430505694,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7804,
+          "risk_score": 0.47000000000000003,
+          "risk_level": "Moderate",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 0.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7854,
+          "risk_score": 0.2653959430505694,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7904,
+          "risk_score": 0.14129730940915003,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.0
+        },
+        {
+          "lat": 11.2588,
+          "lon": 75.7954,
+          "risk_score": 0.1160276832771835,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.0
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7654,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7704,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7754,
+          "risk_score": 0.2063957195255247,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.4142135623730951
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7804,
+          "risk_score": 0.2653959430505694,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.0
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7854,
+          "risk_score": 0.2063957195255247,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 1.4142135623730951
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7904,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.263800000000002,
+          "lon": 75.7954,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7654,
+          "risk_score": 0.05,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7704,
+          "risk_score": 0.07642070190579138,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.8284271247461903
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7754,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7804,
+          "risk_score": 0.14129730940915003,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.0
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7854,
+          "risk_score": 0.11999938558291413,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.23606797749979
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7904,
+          "risk_score": 0.07642070190579138,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 2.8284271247461903
+        },
+        {
+          "lat": 11.2688,
+          "lon": 75.7954,
+          "risk_score": 0.085717171564235,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7654,
+          "risk_score": 0.05,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 4.242640687119285
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7704,
+          "risk_score": 0.05,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7754,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7804,
+          "risk_score": 0.0660276832771835,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.0
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7854,
+          "risk_score": 0.056985143763583504,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": -0.05,
+          "distance_from_center": 3.1622776601683795
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7904,
+          "risk_score": 0.085717171564235,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.0,
+          "distance_from_center": 3.605551275463989
+        },
+        {
+          "lat": 11.273800000000001,
+          "lon": 75.7954,
+          "risk_score": 0.06233409005395627,
+          "risk_level": "Low",
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "confidence": 0.8813824883147754,
+          "elevation_variation": 0.0,
+          "distance_from_center": 4.242640687119285
+        }
+      ],
+      "model_info": {
+        "model_id": "gee_rf_1758607135",
+        "algorithm": "Random Forest",
+        "training_samples": 2,
+        "features": [
+          "ndvi",
+          "ndwi",
+          "bsi",
+          "elevation",
+          "slope",
+          "aspect",
+          "total_precip",
+          "max_daily_precip"
+        ],
+        "accuracy": 0.8756358593087196,
+        "precision": 0.8635327404659918,
+        "recall": 0.9324769599630256,
+        "f1_score": 0.8945006880537572,
+        "trained_at": "2025-09-23T11:28:55.627536",
+        "data_source": "google_earth_engine",
+        "status": "trained"
+      }
+    },
+    "3d_models": [],
+    "ar_view": {
+      "generated_at": "2025-09-23T11:28:55.639555",
+      "total_scenarios": 2,
+      "high_risk_scenarios": 0,
+      "moderate_risk_scenarios": 2,
+      "scenarios": [
+        {
+          "zone_id": 9,
+          "zone_name": "Kozhikode Zone 1",
+          "location": {
+            "lat": 11.2588,
+            "lon": 75.7804
+          },
+          "risk_level": "Moderate",
+          "risk_score": 0.52,
+          "before_landslide": {
+            "terrain_stability": "stable",
+            "vegetation_cover": "intact",
+            "soil_erosion": "minimal",
+            "risk_probability": 0.52
+          },
+          "after_landslide": {
+            "terrain_stability": "unstable",
+            "vegetation_cover": "damaged",
+            "soil_erosion": "severe",
+            "risk_probability": 0.8200000000000001
+          },
+          "ar_visualization": {
+            "before_image": "ar_before_9.png",
+            "after_image": "ar_after_9.png",
+            "overlay_intensity": 0.52,
+            "animation_duration": "5s",
+            "transition_effect": "fade"
+          },
+          "3d_model": null,
+          "generated_at": "2025-09-23T11:28:55.639555"
+        },
+        {
+          "zone_id": 12,
+          "zone_name": "Kozhikode Zone 1",
+          "location": {
+            "lat": 11.2588,
+            "lon": 75.7804
+          },
+          "risk_level": "Moderate",
+          "risk_score": 0.52,
+          "before_landslide": {
+            "terrain_stability": "stable",
+            "vegetation_cover": "intact",
+            "soil_erosion": "minimal",
+            "risk_probability": 0.52
+          },
+          "after_landslide": {
+            "terrain_stability": "unstable",
+            "vegetation_cover": "damaged",
+            "soil_erosion": "severe",
+            "risk_probability": 0.8200000000000001
+          },
+          "ar_visualization": {
+            "before_image": "ar_before_12.png",
+            "after_image": "ar_after_12.png",
+            "overlay_intensity": 0.52,
+            "animation_duration": "5s",
+            "transition_effect": "fade"
+          },
+          "3d_model": null,
+          "generated_at": "2025-09-23T11:28:55.639555"
+        }
+      ],
+      "model_info": {
+        "model_id": "gee_rf_1758607135",
+        "algorithm": "Random Forest",
+        "training_samples": 2,
+        "features": [
+          "ndvi",
+          "ndwi",
+          "bsi",
+          "elevation",
+          "slope",
+          "aspect",
+          "total_precip",
+          "max_daily_precip"
+        ],
+        "accuracy": 0.8756358593087196,
+        "precision": 0.8635327404659918,
+        "recall": 0.9324769599630256,
+        "f1_score": 0.8945006880537572,
+        "trained_at": "2025-09-23T11:28:55.627536",
+        "data_source": "google_earth_engine",
+        "status": "trained"
+      }
+    }
+  }
+}

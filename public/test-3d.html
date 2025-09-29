@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Viewer Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .btn {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        .btn:hover {
+            background: #0056b3;
+        }
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        select {
+            padding: 8px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        #output {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 10px;
+            margin: 10px 0;
+            min-height: 100px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>3D Viewer Test Page</h1>
+        
+        <div class="test-section">
+            <h3>Zone Selection Test</h3>
+            <select id="zone-select">
+                <option value="">Choose a zone...</option>
+                <option value="kozhikode_zone_1">Kozhikode Zone 1</option>
+                <option value="thiruvananthapuram_zone_3">Thiruvananthapuram Zone 3</option>
+                <option value="kozhikode_zone_12">Kozhikode Zone 12</option>
+            </select>
+            <button id="test-zone" class="btn" disabled>Test Zone Selection</button>
+            <div id="zone-status" class="status info hidden">Zone selected</div>
+        </div>
+
+        <div class="test-section">
+            <h3>API Test</h3>
+            <button id="test-api" class="btn">Test API Endpoint</button>
+            <div id="api-status" class="status info hidden">API test result</div>
+        </div>
+
+        <div class="test-section">
+            <h3>Terrain Data Test</h3>
+            <button id="test-terrain" class="btn" disabled>Test Terrain Data Loading</button>
+            <div id="terrain-status" class="status info hidden">Terrain test result</div>
+        </div>
+
+        <div class="test-section">
+            <h3>Output</h3>
+            <div id="output">Ready for testing...</div>
+        </div>
+    </div>
+
+    <script>
+        let currentZone = null;
+
+        // Zone selection test
+        document.getElementById('zone-select').addEventListener('change', (e) => {
+            currentZone = e.target.value;
+            const testBtn = document.getElementById('test-zone');
+            const status = document.getElementById('zone-status');
+            
+            if (currentZone) {
+                testBtn.disabled = false;
+                status.textContent = `Zone selected: ${currentZone}`;
+                status.className = 'status success';
+                status.classList.remove('hidden');
+                log(`Zone selected: ${currentZone}`);
+            } else {
+                testBtn.disabled = true;
+                status.classList.add('hidden');
+            }
+        });
+
+        // Test zone selection
+        document.getElementById('test-zone').addEventListener('click', () => {
+            log(`Testing zone selection: ${currentZone}`);
+        });
+
+        // Test API endpoint
+        document.getElementById('test-api').addEventListener('click', async () => {
+            const status = document.getElementById('api-status');
+            status.textContent = 'Testing API...';
+            status.className = 'status info';
+            status.classList.remove('hidden');
+            
+            try {
+                log('Testing API endpoint...');
+                const response = await fetch('/api/ml/terrain-data/kozhikode_zone_1');
+                log(`API Response Status: ${response.status}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log('API Response Data: ' + JSON.stringify(data, null, 2));
+                    status.textContent = 'API test successful!';
+                    status.className = 'status success';
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+            } catch (error) {
+                log('API Test Error: ' + error.message);
+                status.textContent = 'API test failed: ' + error.message;
+                status.className = 'status error';
+            }
+        });
+
+        // Test terrain data loading
+        document.getElementById('test-terrain').addEventListener('click', async () => {
+            if (!currentZone) {
+                alert('Please select a zone first');
+                return;
+            }
+
+            const status = document.getElementById('terrain-status');
+            status.textContent = 'Loading terrain data...';
+            status.className = 'status info';
+            status.classList.remove('hidden');
+
+            try {
+                log(`Loading terrain data for zone: ${currentZone}`);
+                const response = await fetch(`/api/ml/terrain-data/${currentZone}`);
+                log(`Response status: ${response.status}`);
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch terrain data: ${response.statusText}`);
+                }
+
+                const terrainData = await response.json();
+                log('Terrain data received: ' + JSON.stringify(terrainData, null, 2));
+                
+                status.textContent = 'Terrain data loaded successfully!';
+                status.className = 'status success';
+                
+            } catch (error) {
+                log('Terrain loading error: ' + error.message);
+                status.textContent = 'Terrain loading failed: ' + error.message;
+                status.className = 'status error';
+            }
+        });
+
+        // Enable terrain test button when zone is selected
+        document.getElementById('zone-select').addEventListener('change', (e) => {
+            const terrainBtn = document.getElementById('test-terrain');
+            terrainBtn.disabled = !e.target.value;
+        });
+
+        function log(message) {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString();
+            output.textContent += `[${timestamp}] ${message}\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        // Initial log
+        log('Test page loaded. Select a zone to begin testing.');
+    </script>
+</body>
+</html>

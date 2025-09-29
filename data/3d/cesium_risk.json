@@ -1,0 +1,75 @@
+{
+  "metadata": {
+    "created": "2025-09-28T14:05:47.831701",
+    "type": "risk_visualization",
+    "source": "ml_model_v1.0"
+  },
+  "risk_areas": [
+    {
+      "id": "risk_1",
+      "name": "Wayanad High Risk Zone",
+      "center": [
+        76.083,
+        11.605
+      ],
+      "radius": 15000,
+      "risk_level": "high",
+      "probability": 0.85,
+      "factors": [
+        "high_elevation",
+        "steep_slopes",
+        "heavy_rainfall"
+      ],
+      "color": [
+        1.0,
+        0.0,
+        0.0,
+        0.7
+      ]
+    },
+    {
+      "id": "risk_2",
+      "name": "Idukki High Risk Zone",
+      "center": [
+        76.9391,
+        9.8481
+      ],
+      "radius": 20000,
+      "risk_level": "high",
+      "probability": 0.92,
+      "factors": [
+        "very_high_elevation",
+        "very_steep_slopes",
+        "extreme_rainfall"
+      ],
+      "color": [
+        1.0,
+        0.0,
+        0.0,
+        0.8
+      ]
+    },
+    {
+      "id": "risk_3",
+      "name": "Kozhikode Medium Risk Zone",
+      "center": [
+        75.7804,
+        11.2588
+      ],
+      "radius": 10000,
+      "risk_level": "medium",
+      "probability": 0.65,
+      "factors": [
+        "moderate_elevation",
+        "moderate_slopes",
+        "moderate_rainfall"
+      ],
+      "color": [
+        1.0,
+        0.5,
+        0.0,
+        0.6
+      ]
+    }
+  ]
+}

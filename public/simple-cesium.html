@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple CesiumJS 3D Viewer</title>
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.111/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.111/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+    <script>
+        // Set your Cesium token
+        Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJkMTVkOGE3NS1kYWMxLTQyYjQtOGQ1OS1mNDIzN2VlY2Q4NDkiLCJpZCI6MzQ1Mjk0LCJpYXQiOjE3NTkwNjU4NTB9.tR13D41sGMlyMB8UtjXVosdyDZAshdq2VSFHdgitQM4';
+    </script>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+        }
+        #cesiumContainer {
+            width: 100%;
+            height: 600px;
+            border: 2px solid #333;
+            border-radius: 8px;
+        }
+        .controls {
+            margin: 10px 0;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 10px 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .status {
+            margin: 10px 0;
+            padding: 15px;
+            background: #e9ecef;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+        .success { background: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .error { background: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+        .info { background: #d1ecf1; border-color: #bee5eb; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <h1>🌍 Simple CesiumJS 3D Viewer</h1>
+    <div class="status info" id="status">Initializing CesiumJS...</div>
+    
+    <div class="controls">
+        <button onclick="addLandslideZone()">Add Landslide Zone</button>
+        <button onclick="addPredictionZone()">Add Prediction Zone</button>
+        <button onclick="resetView()">Reset View</button>
+        <button onclick="testMLConnection()">Test ML Connection</button>
+        <button onclick="exportImage()">Export Image</button>
+    </div>
+    
+    <div id="cesiumContainer"></div>
+
+    <script>
+        let viewer;
+        
+        // Initialize Cesium viewer with minimal configuration
+        try {
+            viewer = new Cesium.Viewer('cesiumContainer', {
+                // Use default terrain provider
+                timeline: false,
+                animation: false,
+                homeButton: false,
+                sceneModePicker: false,
+                baseLayerPicker: false,
+                navigationHelpButton: false,
+                fullscreenButton: false,
+                vrButton: false,
+                geocoder: false,
+                infoBox: false,
+                selectionIndicator: false
+            });
+
+            // Set camera to Kerala, India
+            viewer.camera.setView({
+                destination: Cesium.Cartesian3.fromDegrees(76.2, 10.5, 50000),
+                orientation: {
+                    heading: Cesium.Math.toRadians(0.0),
+                    pitch: Cesium.Math.toRadians(-45.0),
+                    roll: 0.0
+                }
+            });
+
+            // Enable basic lighting
+            viewer.scene.globe.enableLighting = true;
+            viewer.scene.fog.enabled = true;
+
+            document.getElementById('status').innerHTML = '✅ CesiumJS initialized successfully!<br>📍 Location: Kerala, India<br>🔑 Token: Connected<br>🌍 Terrain: Default';
+            document.getElementById('status').className = 'status success';
+            
+        } catch (error) {
+            document.getElementById('status').innerHTML = '❌ Error initializing CesiumJS: ' + error.message;
+            document.getElementById('status').className = 'status error';
+            console.error('CesiumJS Error:', error);
+        }
+
+        function addLandslideZone() {
+            if (!viewer) return;
+            
+            const entity = viewer.entities.add({
+                name: 'Landslide Impact Zone',
+                position: Cesium.Cartesian3.fromDegrees(76.2, 10.5, 0),
+                box: {
+                    dimensions: new Cesium.Cartesian3(2000, 100, 2000),
+                    material: Cesium.Color.RED.withAlpha(0.7),
+                    outline: true,
+                    outlineColor: Cesium.Color.DARKRED,
+                    outlineWidth: 3
+                },
+                label: {
+                    text: '🚨 Landslide Impact Zone',
+                    font: '16pt sans-serif',
+                    fillColor: Cesium.Color.WHITE,
+                    outlineColor: Cesium.Color.BLACK,
+                    outlineWidth: 2,
+                    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                    pixelOffset: new Cesium.Cartesian2(0, -50)
+                }
+            });
+            
+            document.getElementById('status').innerHTML = '✅ Landslide zone added! Look for the red box in Kerala.';
+            document.getElementById('status').className = 'status success';
+        }
+
+        function addPredictionZone() {
+            if (!viewer) return;
+            
+            const entity = viewer.entities.add({
+                name: 'Next Landslide Prediction',
+                position: Cesium.Cartesian3.fromDegrees(76.25, 10.55, 0),
+                box: {
+                    dimensions: new Cesium.Cartesian3(1500, 50, 1500),
+                    material: Cesium.Color.YELLOW.withAlpha(0.6),
+                    outline: true,
+                    outlineColor: Cesium.Color.ORANGE,
+                    outlineWidth: 3
+                },
+                label: {
+                    text: '⚠️ Next Landslide Risk',
+                    font: '16pt sans-serif',
+                    fillColor: Cesium.Color.YELLOW,
+                    outlineColor: Cesium.Color.BLACK,
+                    outlineWidth: 2,
+                    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                    pixelOffset: new Cesium.Cartesian2(0, -50)
+                }
+            });
+            
+            document.getElementById('status').innerHTML = '✅ Prediction zone added! Look for the yellow box.';
+            document.getElementById('status').className = 'status success';
+        }
+
+        function resetView() {
+            if (!viewer) return;
+            
+            viewer.camera.setView({
+                destination: Cesium.Cartesian3.fromDegrees(76.2, 10.5, 50000),
+                orientation: {
+                    heading: Cesium.Math.toRadians(0.0),
+                    pitch: Cesium.Math.toRadians(-45.0),
+                    roll: 0.0
+                }
+            });
+            
+            document.getElementById('status').innerHTML = '✅ View reset to Kerala';
+            document.getElementById('status').className = 'status success';
+        }
+
+        async function testMLConnection() {
+            try {
+                document.getElementById('status').innerHTML = '🔄 Testing ML API connection...';
+                document.getElementById('status').className = 'status info';
+                
+                const response = await fetch('/api/ml/terrain-data/kozhikode_zone_1');
+                const data = await response.json();
+                
+                const vertices = data.terrain_mesh?.vertices?.length || 0;
+                const faces = data.terrain_mesh?.faces?.length || 0;
+                const metadata = data.metadata || {};
+                
+                document.getElementById('status').innerHTML = `✅ ML API Connected!<br>📍 Zone: ${data.zone}<br>📊 Vertices: ${vertices}<br>🔺 Faces: ${faces}<br>💾 Data Size: ${Math.round(JSON.stringify(data).length / 1024)}KB<br>🕒 Generated: ${metadata.generated_at || 'Unknown'}`;
+                document.getElementById('status').className = 'status success';
+                
+            } catch (error) {
+                document.getElementById('status').innerHTML = '❌ ML API Error: ' + error.message;
+                document.getElementById('status').className = 'status error';
+                console.error('ML API Error:', error);
+            }
+        }
+
+        function exportImage() {
+            if (!viewer) return;
+            
+            try {
+                const canvas = viewer.scene.canvas;
+                const link = document.createElement('a');
+                link.download = `landslide_analysis_${new Date().toISOString().slice(0, 10)}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                document.getElementById('status').innerHTML = '✅ Image exported successfully!';
+                document.getElementById('status').className = 'status success';
+                
+            } catch (error) {
+                document.getElementById('status').innerHTML = '❌ Export Error: ' + error.message;
+                document.getElementById('status').className = 'status error';
+            }
+        }
+    </script>
+</body>
+</html>

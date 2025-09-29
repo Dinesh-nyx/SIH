@@ -1,0 +1,16 @@
+{
+  "zoneId": 1,
+  "year": 2025,
+  "generated": "2025-09-28T22:21:12.532587",
+  "status": "generated",
+  "path": "data/risk_maps/risk_zone_1_2025.json",
+  "resolution": "30m",
+  "coverage": "Kerala State",
+  "source": "fallback_system",
+  "metadata": {
+    "totalPixels": 1000000,
+    "highRiskPixels": 150000,
+    "mediumRiskPixels": 300000,
+    "lowRiskPixels": 550000
+  }
+}

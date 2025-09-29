@@ -1,0 +1,50 @@
+{
+  "name": "kerala-landslide-risk-prediction",
+  "version": "1.0.0",
+  "description": "AI-powered landslide risk prediction system for Kerala using weather forecasts and satellite data",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "fetch-forecast": "node scripts/fetch_forecast.js",
+    "setup-db": "node scripts/setup_database.js",
+    "setup-db-simple": "node scripts/setup_database_simple.js",
+    "test-db": "node scripts/test_database_connection.js",
+    "setup-ml": "python scripts/setup_ml_environment.py",
+    "run-ml-analysis": "python scripts/earth_engine_python.py",
+    "test-ml": "curl http://localhost:3000/api/ml/health",
+    "create-geotiff": "python scripts/create_geotiff.py",
+    "create-3d": "python scripts/raster_to_3d.py",
+    "create-sample-data": "python scripts/create_sample_data.py",
+    "generate-3d-meshes": "python scripts/create_geotiff.py",
+    "test-3d": "python scripts/test_3d_generation.py"
+  },
+  "dependencies": {
+    "axios": "^1.6.0",
+    "cesium": "^1.133.1",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "fabric": "^6.7.1",
+    "geotiff": "^2.0.7",
+    "html2canvas": "^1.4.1",
+    "konva": "^10.0.2",
+    "multer": "^1.4.5-lts.1",
+    "node-fetch": "^2.7.0",
+    "pg": "^8.11.3",
+    "proj4": "^2.9.0",
+    "sharp": "^0.32.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "landslide",
+    "risk-prediction",
+    "kerala",
+    "gis",
+    "machine-learning"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

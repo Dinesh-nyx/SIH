@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Risk Statistics</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .stat { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .btn { padding: 10px 20px; margin: 10px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .btn:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>Test Risk Statistics</h1>
+    
+    <div class="stat">
+        <strong>High Risk Zones:</strong> <span id="high-risk-count">Loading...</span>
+    </div>
+    <div class="stat">
+        <strong>Medium Risk Zones:</strong> <span id="medium-risk-count">Loading...</span>
+    </div>
+    <div class="stat">
+        <strong>Low Risk Zones:</strong> <span id="low-risk-count">Loading...</span>
+    </div>
+    
+    <button class="btn" onclick="loadRiskStats()">Load Risk Statistics</button>
+    <button class="btn" onclick="testAPI()">Test API Directly</button>
+    
+    <div id="debug-output"></div>
+
+    <script>
+        async function loadRiskStats() {
+            try {
+                console.log('Loading risk statistics...');
+                const response = await fetch('/api/risk/');
+                const data = await response.json();
+                console.log('Risk data received:', data);
+                
+                const stats = data.statistics;
+                const counts = {
+                    'high': 0,
+                    'medium': 0,
+                    'low': 0
+                };
+
+                stats.forEach(stat => {
+                    const riskLevel = stat.risk_level.toLowerCase();
+                    counts[riskLevel] = (counts[riskLevel] || 0) + parseInt(stat.count);
+                    console.log(`Risk level: ${riskLevel}, count: ${stat.count}`);
+                });
+
+                console.log('Final counts:', counts);
+
+                const highRiskEl = document.getElementById('high-risk-count');
+                const mediumRiskEl = document.getElementById('medium-risk-count');
+                const lowRiskEl = document.getElementById('low-risk-count');
+                
+                if (highRiskEl) {
+                    highRiskEl.textContent = counts['high'] || 0;
+                    console.log('High risk updated:', counts['high']);
+                }
+                if (mediumRiskEl) {
+                    mediumRiskEl.textContent = counts['medium'] || 0;
+                    console.log('Medium risk updated:', counts['medium']);
+                }
+                if (lowRiskEl) {
+                    lowRiskEl.textContent = counts['low'] || 0;
+                    console.log('Low risk updated:', counts['low']);
+                }
+            } catch (error) {
+                console.error('Error loading risk statistics:', error);
+                document.getElementById('debug-output').innerHTML = '<p style="color: red;">Error: ' + error.message + '</p>';
+            }
+        }
+
+        async function testAPI() {
+            try {
+                const response = await fetch('/api/risk/');
+                const data = await response.json();
+                document.getElementById('debug-output').innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+            } catch (error) {
+                document.getElementById('debug-output').innerHTML = '<p style="color: red;">API Error: ' + error.message + '</p>';
+            }
+        }
+
+        // Load on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            loadRiskStats();
+        });
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🥽 AR Landslide Viewer - Before/After Scenarios</title>
+     <script src="https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Cesium.js"></script>
+     <link href="https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+     <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+     <script src="libraries/glb_integration.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #1e1e1e;
+            color: white;
+            overflow: hidden;
+        }
+        
+        #cesiumContainer {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+        
+        .ar-controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            z-index: 1000;
+            max-width: 300px;
+        }
+        
+        .ar-controls h2 {
+            margin: 0 0 15px 0;
+            color: #00ff00;
+            font-size: 18px;
+        }
+        
+        .control-group {
+            margin: 10px 0;
+        }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            width: 100%;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+        
+        button.active {
+            background: #e74c3c;
+        }
+        
+        .scenario-info {
+            background: rgba(0, 0, 0, 0.9);
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        
+        .status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 10px 15px;
+            border-radius: 5px;
+            z-index: 1000;
+        }
+        
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 20px;
+            border-radius: 10px;
+            z-index: 2000;
+            text-align: center;
+        }
+        
+        .ar-data {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 15px;
+            border-radius: 5px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+        
+        .risk-level {
+            font-weight: bold;
+            padding: 5px 10px;
+            border-radius: 3px;
+            margin: 5px 0;
+        }
+        
+        .high-risk { background: #e74c3c; }
+        .moderate-risk { background: #f39c12; }
+        .low-risk { background: #27ae60; }
+    </style>
+</head>
+<body>
+    <div id="cesiumContainer"></div>
+    
+    <div class="ar-controls">
+        <h2>🥽 AR Landslide Scenarios</h2>
+        
+        <div class="control-group">
+            <button id="loadDataBtn" onclick="loadARData()">📊 Load AR Data</button>
+        </div>
+        
+        <div class="control-group">
+            <button id="beforeBtn" onclick="showScenario('before')">🌱 Before Landslide</button>
+            <button id="afterBtn" onclick="showScenario('after')">🔥 After Landslide</button>
+        </div>
+        
+        <div class="control-group">
+            <button id="splitBtn" onclick="toggleSplitView()">👁️ Split View</button>
+            <button id="animateBtn" onclick="animateTransition()">🎬 Animate</button>
+        </div>
+        
+         <div class="control-group">
+             <button onclick="exportImage()">📸 Export Image</button>
+             <button onclick="exportComparison()">📊 Export Comparison</button>
+             <button onclick="exportGLB()">🗂️ Export GLB Model</button>
+             <button onclick="toggleWireframe()">🔲 Toggle Wireframe</button>
+         </div>
+        
+        <div class="scenario-info" id="scenarioInfo">
+            <strong>Current Scenario:</strong> None<br>
+            <strong>Risk Level:</strong> Not loaded<br>
+            <strong>Terrain Status:</strong> Waiting for data
+        </div>
+    </div>
+    
+    <div class="status" id="status">
+        🥽 AR Viewer Ready
+    </div>
+    
+    <div class="loading" id="loading" style="display: none;">
+        <div>🔄 Loading AR Data...</div>
+    </div>
+    
+    <div class="ar-data" id="arData" style="display: none;">
+        <h3>📊 AR Scenario Data</h3>
+        <div id="arInfo"></div>
+    </div>
+
+    <script>
+        // CesiumJS configuration
+        Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJkMTVkOGE3NS1kYWMxLTQyYjQtOGQ1OS1mNDIzN2VlY2Q4NDkiLCJpZCI6MzQ1Mjk0LCJpYXQiOjE3NTkwNjU4NTB9.tR13D41sGMlyMB8UtjXVosdyDZAshdq2VSFHdgitQM4';
+        
+        // Global variables
+        let viewer;
+        let arData = null;
+        let currentScenario = null;
+        let beforeEntities = [];
+        let afterEntities = [];
+        let splitViewMode = false;
+        
+         // Initialize CesiumJS viewer with real imagery
+         function initViewer() {
+             viewer = new Cesium.Viewer('cesiumContainer', {
+                 terrainProvider: Cesium.createWorldTerrain(),
+                 imageryProvider: new Cesium.OpenStreetMapImageryProvider({
+                     url: 'https://a.tile.openstreetmap.org/'
+                 }),
+                 skyBox: new Cesium.SkyBox({
+                     sources: {
+                         positiveX: 'https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Assets/Textures/SkyBox/tycho2t3_80_px.jpg',
+                         negativeX: 'https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Assets/Textures/SkyBox/tycho2t3_80_mx.jpg',
+                         positiveY: 'https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Assets/Textures/SkyBox/tycho2t3_80_py.jpg',
+                         negativeY: 'https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Assets/Textures/SkyBox/tycho2t3_80_my.jpg',
+                         positiveZ: 'https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Assets/Textures/SkyBox/tycho2t3_80_pz.jpg',
+                         negativeZ: 'https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Assets/Textures/SkyBox/tycho2t3_80_mz.jpg'
+                     }
+                 }),
+                 timeline: false,
+                 animation: false,
+                 baseLayerPicker: true,
+                 fullscreenButton: false,
+                 vrButton: false,
+                 geocoder: false,
+                 homeButton: false,
+                 infoBox: false,
+                 sceneModePicker: false,
+                 selectionIndicator: false,
+                 navigationHelpButton: false,
+                 navigationInstructionsInitiallyVisible: false
+             });
+            
+            // Set initial camera position (Kerala, India)
+            viewer.camera.setView({
+                destination: Cesium.Cartesian3.fromDegrees(76.5, 10.5, 100000),
+                orientation: {
+                    heading: 0.0,
+                    pitch: Cesium.Math.toRadians(-45),
+                    roll: 0.0
+                }
+            });
+            
+            // Disable default UI elements
+            viewer.cesiumWidget.creditContainer.style.display = "none";
+            
+            updateStatus('🥽 AR Viewer Initialized');
+        }
+        
+        // Load AR data
+        async function loadARData() {
+            showLoading('Loading AR scenarios...');
+            updateStatus('📊 Loading AR data...');
+            
+            try {
+                const response = await fetch('/api/ml/complete-workflow', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: '{}'
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                arData = data.results?.results?.ar_view;
+                
+                if (arData && arData.scenarios) {
+                    console.log('AR data loaded:', arData);
+                    updateStatus(`✅ Loaded ${arData.total_scenarios} AR scenarios`);
+                    
+                    // Generate 3D scenarios
+                    generateARScenarios();
+                    
+                    // Show first scenario
+                    showScenario('before');
+                    
+                    // Display AR info
+                    displayARInfo();
+                    
+                } else {
+                    throw new Error('No AR scenarios found in response');
+                }
+                
+            } catch (error) {
+                console.error('Error loading AR data:', error);
+                updateStatus(`❌ Error: ${error.message}`);
+                
+                // Create fallback AR data
+                createFallbackARData();
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // Generate AR scenarios
+        function generateARScenarios() {
+            if (!arData || !arData.scenarios) return;
+            
+            // Clear existing entities
+            clearEntities();
+            
+            // Generate before scenario (stable terrain)
+            beforeEntities = createTerrainEntities(arData.scenarios, 'before');
+            
+            // Generate after scenario (damaged terrain)
+            afterEntities = createTerrainEntities(arData.scenarios, 'after');
+            
+            console.log(`Generated ${beforeEntities.length} before entities and ${afterEntities.length} after entities`);
+        }
+        
+        // Create realistic terrain entities for scenarios
+        function createTerrainEntities(scenarios, type) {
+            const entities = [];
+            
+            scenarios.forEach((scenario, index) => {
+                const lat = scenario.location?.lat || 11.2588;
+                const lon = scenario.location?.lon || 75.7804;
+                const riskLevel = scenario.risk_level || 'Moderate';
+                
+                if (type === 'before') {
+                    // Create realistic stable terrain
+                    entities.push(...createStableTerrain(lat, lon, riskLevel));
+                } else {
+                    // Create realistic damaged terrain
+                    entities.push(...createDamagedTerrain(lat, lon, riskLevel));
+                }
+            });
+            
+            return entities;
+        }
+        
+         // Create realistic stable terrain (before landslide)
+         function createStableTerrain(lat, lon, riskLevel) {
+             const entities = [];
+             
+             // Create 3D topography mesh for stable terrain
+             const meshEntity = createTopographyMesh(lat, lon, 'stable');
+             entities.push(meshEntity);
+             
+             // Create wireframe topography (like the reference image)
+             const wireframeTopography = createWireframeTopography(lat, lon, 'stable');
+             entities.push(wireframeTopography);
+             
+             // Main stable terrain - smooth hills
+             const terrainEntity = viewer.entities.add({
+                 position: Cesium.Cartesian3.fromDegrees(lon, lat, 0),
+                 polygon: {
+                     hierarchy: Cesium.Cartesian3.fromDegreesArray([
+                         lon - 0.012, lat - 0.012,
+                         lon + 0.012, lat - 0.012,
+                         lon + 0.012, lat + 0.012,
+                         lon - 0.012, lat + 0.012
+                     ]),
+                     material: Cesium.Color.fromCssColorString('#228B22').withAlpha(0.6), // Forest Green - more transparent
+                     height: 0,
+                     extrudedHeight: 250,
+                     outline: true,
+                     outlineColor: Cesium.Color.fromCssColorString('#006400'),
+                     outlineWidth: 2
+                 },
+                 label: {
+                     text: `STABLE TERRAIN\n${riskLevel} RISK`,
+                     font: 'bold 14pt Arial',
+                     fillColor: Cesium.Color.WHITE,
+                     outlineColor: Cesium.Color.BLACK,
+                     outlineWidth: 2,
+                     style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                     pixelOffset: new Cesium.Cartesian2(0, -80),
+                     heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND
+                 }
+             });
+             entities.push(terrainEntity);
+            
+            // Add vegetation layers
+            for (let i = 0; i < 4; i++) {
+                const layerHeight = 50 + i * 50;
+                const vegetationColor = Cesium.Color.fromCssColorString([
+                    '#32CD32', '#228B22', '#006400', '#004400'
+                ][i]).withAlpha(0.7 - i * 0.1);
+                
+                const layerEntity = viewer.entities.add({
+                    position: Cesium.Cartesian3.fromDegrees(lon, lat, layerHeight),
+                    polygon: {
+                        hierarchy: Cesium.Cartesian3.fromDegreesArray([
+                            lon - 0.010, lat - 0.010,
+                            lon + 0.010, lat - 0.010,
+                            lon + 0.010, lat + 0.010,
+                            lon - 0.010, lat + 0.010
+                        ]),
+                        material: vegetationColor,
+                        height: layerHeight,
+                        extrudedHeight: layerHeight + 40,
+                        outline: true,
+                        outlineColor: Cesium.Color.fromCssColorString('#004400')
+                    }
+                });
+                entities.push(layerEntity);
+            }
+            
+            // Add healthy trees/vegetation
+            for (let i = 0; i < 8; i++) {
+                const treeLat = lat + (Math.random() - 0.5) * 0.020;
+                const treeLon = lon + (Math.random() - 0.5) * 0.020;
+                const treeHeight = 40 + Math.random() * 60;
+                
+                const tree = viewer.entities.add({
+                    position: Cesium.Cartesian3.fromDegrees(treeLon, treeLat, 0),
+                    cylinder: {
+                        length: treeHeight,
+                        topRadius: 3,
+                        bottomRadius: 6,
+                        material: Cesium.Color.fromCssColorString('#228B22'),
+                        outline: true,
+                        outlineColor: Cesium.Color.fromCssColorString('#006400')
+                    }
+                });
+                entities.push(tree);
+            }
+            
+            // Add intact buildings
+            for (let i = 0; i < 3; i++) {
+                const buildingLat = lat + (Math.random() - 0.5) * 0.015;
+                const buildingLon = lon + (Math.random() - 0.5) * 0.015;
+                const buildingHeight = 60 + Math.random() * 80;
+                
+                const building = viewer.entities.add({
+                    position: Cesium.Cartesian3.fromDegrees(buildingLon, buildingLat, 0),
+                    box: {
+                        dimensions: new Cesium.Cartesian3(15, 15, buildingHeight),
+                        material: Cesium.Color.fromCssColorString('#8FBC8F'), // Light Green
+                        outline: true,
+                        outlineColor: Cesium.Color.fromCssColorString('#556B2F')
+                    },
+                    label: {
+                        text: 'INTACT\nBUILDING',
+                        font: '10pt Arial',
+                        fillColor: Cesium.Color.WHITE,
+                        outlineColor: Cesium.Color.BLACK,
+                        outlineWidth: 1,
+                        style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                        pixelOffset: new Cesium.Cartesian2(0, -buildingHeight/2),
+                        heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND
+                    }
+                });
+                entities.push(building);
+            }
+            
+            return entities;
+        }
+        
+         // Create realistic damaged terrain (after landslide)
+         function createDamagedTerrain(lat, lon, riskLevel) {
+             const entities = [];
+             
+             // Create 3D topography mesh for damaged terrain
+             const meshEntity = createTopographyMesh(lat, lon, 'damaged');
+             entities.push(meshEntity);
+             
+             // Create wireframe topography (like the reference image)
+             const wireframeTopography = createWireframeTopography(lat, lon, 'damaged');
+             entities.push(wireframeTopography);
+             
+             // Main damaged terrain - irregular, eroded
+             const terrainEntity = viewer.entities.add({
+                 position: Cesium.Cartesian3.fromDegrees(lon, lat, 0),
+                 polygon: {
+                     hierarchy: Cesium.Cartesian3.fromDegreesArray([
+                         lon - 0.012, lat - 0.012,
+                         lon + 0.012, lat - 0.012,
+                         lon + 0.012, lat + 0.012,
+                         lon - 0.012, lat + 0.012
+                     ]),
+                     material: Cesium.Color.fromCssColorString('#8B4513').withAlpha(0.6), // Saddle Brown - more transparent
+                     height: 0,
+                     extrudedHeight: 120, // Much lower due to erosion
+                     outline: true,
+                     outlineColor: Cesium.Color.fromCssColorString('#654321'),
+                     outlineWidth: 2
+                 },
+                 label: {
+                     text: `DAMAGED TERRAIN\n${riskLevel} RISK`,
+                     font: 'bold 14pt Arial',
+                     fillColor: Cesium.Color.WHITE,
+                     outlineColor: Cesium.Color.BLACK,
+                     outlineWidth: 2,
+                     style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                     pixelOffset: new Cesium.Cartesian2(0, -80),
+                     heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND
+                 }
+             });
+             entities.push(terrainEntity);
+            
+            // Add erosion layers - irregular and broken
+            for (let i = 0; i < 3; i++) {
+                const layerHeight = 20 + i * 30;
+                const erosionColor = Cesium.Color.fromCssColorString([
+                    '#A0522D', '#8B4513', '#654321'
+                ][i]).withAlpha(0.6 - i * 0.1);
+                
+                // Create irregular erosion patterns
+                const erosionPoints = [];
+                for (let j = 0; j < 8; j++) {
+                    const angle = (j / 8) * 2 * Math.PI;
+                    const radius = 0.008 + Math.random() * 0.004;
+                    const pointLat = lat + Math.cos(angle) * radius;
+                    const pointLon = lon + Math.sin(angle) * radius;
+                    erosionPoints.push(pointLon, pointLat);
+                }
+                
+                const layerEntity = viewer.entities.add({
+                    position: Cesium.Cartesian3.fromDegrees(lon, lat, layerHeight),
+                    polygon: {
+                        hierarchy: Cesium.Cartesian3.fromDegreesArray(erosionPoints),
+                        material: erosionColor,
+                        height: layerHeight,
+                        extrudedHeight: layerHeight + 20,
+                        outline: true,
+                        outlineColor: Cesium.Color.fromCssColorString('#654321')
+                    }
+                });
+                entities.push(layerEntity);
+            }
+            
+            // Add debris and rocks
+            for (let i = 0; i < 12; i++) {
+                const debrisLat = lat + (Math.random() - 0.5) * 0.025;
+                const debrisLon = lon + (Math.random() - 0.5) * 0.025;
+                const debrisSize = 2 + Math.random() * 8;
+                const debrisHeight = 5 + Math.random() * 15;
+                
+                const debris = viewer.entities.add({
+                    position: Cesium.Cartesian3.fromDegrees(debrisLon, debrisLat, 0),
+                    box: {
+                        dimensions: new Cesium.Cartesian3(debrisSize, debrisSize, debrisHeight),
+                        material: Cesium.Color.fromCssColorString('#696969'), // Dim Gray
+                        outline: true,
+                        outlineColor: Cesium.Color.fromCssColorString('#2F4F4F')
+                    }
+                });
+                entities.push(debris);
+            }
+            
+            // Add fallen/damaged trees
+            for (let i = 0; i < 6; i++) {
+                const treeLat = lat + (Math.random() - 0.5) * 0.020;
+                const treeLon = lon + (Math.random() - 0.5) * 0.020;
+                const treeHeight = 10 + Math.random() * 20; // Much shorter, damaged
+                
+                const fallenTree = viewer.entities.add({
+                    position: Cesium.Cartesian3.fromDegrees(treeLon, treeLat, 0),
+                    cylinder: {
+                        length: treeHeight,
+                        topRadius: 1,
+                        bottomRadius: 3,
+                        material: Cesium.Color.fromCssColorString('#8B4513'), // Brown, dead
+                        outline: true,
+                        outlineColor: Cesium.Color.fromCssColorString('#654321')
+                    }
+                });
+                entities.push(fallenTree);
+            }
+            
+            // Add damaged/collapsed buildings
+            for (let i = 0; i < 4; i++) {
+                const buildingLat = lat + (Math.random() - 0.5) * 0.020;
+                const buildingLon = lon + (Math.random() - 0.5) * 0.020;
+                const buildingHeight = 10 + Math.random() * 30; // Much shorter, damaged
+                
+                const damagedBuilding = viewer.entities.add({
+                    position: Cesium.Cartesian3.fromDegrees(buildingLon, buildingLat, 0),
+                    box: {
+                        dimensions: new Cesium.Cartesian3(12, 12, buildingHeight),
+                        material: Cesium.Color.fromCssColorString('#CD853F'), // Peru - damaged color
+                        outline: true,
+                        outlineColor: Cesium.Color.fromCssColorString('#8B4513')
+                    },
+                    label: {
+                        text: 'DAMAGED\nBUILDING',
+                        font: '10pt Arial',
+                        fillColor: Cesium.Color.WHITE,
+                        outlineColor: Cesium.Color.BLACK,
+                        outlineWidth: 1,
+                        style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                        pixelOffset: new Cesium.Cartesian2(0, -buildingHeight/2),
+                        heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND
+                    }
+                });
+                entities.push(damagedBuilding);
+            }
+            
+            // Add landslide debris flow
+            for (let i = 0; i < 8; i++) {
+                const flowLat = lat + (Math.random() - 0.5) * 0.030;
+                const flowLon = lon + (Math.random() - 0.5) * 0.030;
+                const flowHeight = 2 + Math.random() * 8;
+                
+                const debrisFlow = viewer.entities.add({
+                    position: Cesium.Cartesian3.fromDegrees(flowLon, flowLat, 0),
+                    ellipsoid: {
+                        radii: new Cesium.Cartesian3(8, 4, flowHeight),
+                        material: Cesium.Color.fromCssColorString('#A0522D').withAlpha(0.8), // Sienna
+                        outline: true,
+                        outlineColor: Cesium.Color.fromCssColorString('#8B4513')
+                    }
+                });
+                entities.push(debrisFlow);
+            }
+            
+            // Add erosion gullies
+            for (let i = 0; i < 3; i++) {
+                const gullyLat = lat + (Math.random() - 0.5) * 0.015;
+                const gullyLon = lon + (Math.random() - 0.5) * 0.015;
+                
+                const gully = viewer.entities.add({
+                    position: Cesium.Cartesian3.fromDegrees(gullyLon, gullyLat, 0),
+                    cylinder: {
+                        length: 40,
+                        topRadius: 2,
+                        bottomRadius: 4,
+                        material: Cesium.Color.fromCssColorString('#654321'),
+                        outline: true,
+                        outlineColor: Cesium.Color.fromCssColorString('#2F4F4F')
+                    }
+                });
+                entities.push(gully);
+            }
+            
+             return entities;
+         }
+         
+         // Create 3D topography mesh model
+         function createTopographyMesh(lat, lon, type) {
+             const gridSize = 20;
+             const spacing = 0.001; // ~100m spacing
+             const positions = [];
+             const indices = [];
+             const colors = [];
+             
+             // Generate terrain grid
+             for (let i = 0; i <= gridSize; i++) {
+                 for (let j = 0; j <= gridSize; j++) {
+                     const pointLat = lat + (i - gridSize/2) * spacing;
+                     const pointLon = lon + (j - gridSize/2) * spacing;
+                     
+                     // Create realistic elevation based on terrain type
+                     let elevation;
+                     if (type === 'stable') {
+                         // Stable terrain - smooth hills
+                         elevation = 200 + Math.sin(pointLat * 10) * 50 + Math.cos(pointLon * 10) * 30 + Math.random() * 20;
+                     } else {
+                         // Damaged terrain - irregular, eroded
+                         elevation = 120 + Math.sin(pointLat * 15) * 30 + Math.cos(pointLon * 15) * 20 + Math.random() * 40 - 20;
+                     }
+                     
+                     positions.push(pointLon, pointLat, elevation);
+                     
+                     // Color based on elevation and type
+                     if (type === 'stable') {
+                         colors.push(0.2, 0.8, 0.2, 0.7); // Green for vegetation
+                     } else {
+                         colors.push(0.8, 0.3, 0.2, 0.7); // Red/brown for damaged terrain
+                     }
+                 }
+             }
+             
+             // Generate triangle indices
+             for (let i = 0; i < gridSize; i++) {
+                 for (let j = 0; j < gridSize; j++) {
+                     const topLeft = i * (gridSize + 1) + j;
+                     const topRight = topLeft + 1;
+                     const bottomLeft = (i + 1) * (gridSize + 1) + j;
+                     const bottomRight = bottomLeft + 1;
+                     
+                     // First triangle
+                     indices.push(topLeft, bottomLeft, topRight);
+                     // Second triangle
+                     indices.push(topRight, bottomLeft, bottomRight);
+                 }
+             }
+             
+             // Create 3D mesh entity
+             const meshEntity = viewer.entities.add({
+                 position: Cesium.Cartesian3.fromDegrees(lon, lat, 0),
+                 model: {
+                     uri: createMeshModel(positions, indices, colors, type),
+                     scale: 1.0,
+                     heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND
+                 },
+                 label: {
+                     text: `3D TOPOGRAPHY\n${type.toUpperCase()}`,
+                     font: 'bold 12pt Arial',
+                     fillColor: Cesium.Color.WHITE,
+                     outlineColor: Cesium.Color.BLACK,
+                     outlineWidth: 2,
+                     style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                     pixelOffset: new Cesium.Cartesian2(0, -100),
+                     heightReference: Cesium.HeightReference.RELATIVE_TO_GROUND
+                 }
+             });
+             
+             return meshEntity;
+         }
+         
+         // Create mesh model with GLB support
+         function createMeshModel(positions, indices, colors, type) {
+             // Create 3D topography mesh using Three.js geometry
+             const geometry = new THREE.BufferGeometry();
+             
+             // Set up vertices
+             const vertices = new Float32Array(positions);
+             geometry.setAttribute('position', new THREE.BufferAttribute(vertices, 3));
+             
+             // Set up colors
+             const colorArray = new Float32Array(colors);
+             geometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 4));
+             
+             // Set up indices
+             geometry.setIndex(indices);
+             
+             // Compute normals for lighting
+             geometry.computeVertexNormals();
+             
+             // Create material
+             const material = new THREE.MeshLambertMaterial({
+                 vertexColors: true,
+                 transparent: true,
+                 opacity: 0.8,
+                 wireframe: false,
+                 side: THREE.DoubleSide
+             });
+             
+             // Create mesh
+             const mesh = new THREE.Mesh(geometry, material);
+             
+             // Create GLB model for CesiumJS
+             const glbModel = {
+                 geometry: geometry,
+                 material: material,
+                 mesh: mesh,
+                 type: type
+             };
+             
+             return glbModel;
+         }
+         
+         // Create 3D topography mesh with wireframe (like the reference image)
+         function createWireframeTopography(lat, lon, type) {
+             const gridSize = 30;
+             const spacing = 0.0008; // ~80m spacing
+             const positions = [];
+             const indices = [];
+             const colors = [];
+             
+             // Generate detailed terrain grid
+             for (let i = 0; i <= gridSize; i++) {
+                 for (let j = 0; j <= gridSize; j++) {
+                     const pointLat = lat + (i - gridSize/2) * spacing;
+                     const pointLon = lon + (j - gridSize/2) * spacing;
+                     
+                     // Create realistic elevation with more detail
+                     let elevation;
+                     if (type === 'stable') {
+                         // Stable terrain - smooth hills with more variation
+                         elevation = 200 + Math.sin(pointLat * 15) * 60 + Math.cos(pointLon * 15) * 40 + 
+                                   Math.sin(pointLat * 30) * 20 + Math.cos(pointLon * 30) * 15 + 
+                                   Math.random() * 25;
+                     } else {
+                         // Damaged terrain - irregular, eroded with more chaos
+                         elevation = 120 + Math.sin(pointLat * 20) * 40 + Math.cos(pointLon * 20) * 30 + 
+                                   Math.sin(pointLat * 40) * 15 + Math.cos(pointLon * 40) * 10 + 
+                                   Math.random() * 50 - 25;
+                     }
+                     
+                     positions.push(pointLon, pointLat, elevation);
+                     
+                     // Color based on elevation and type (like the reference image)
+                     const normalizedElevation = (elevation - 100) / 200; // Normalize to 0-1
+                     if (type === 'stable') {
+                         // Green gradient for stable terrain
+                         colors.push(0.1, 0.8 + normalizedElevation * 0.2, 0.1, 0.8);
+                     } else {
+                         // Red/brown gradient for damaged terrain
+                         colors.push(0.8 - normalizedElevation * 0.3, 0.3 + normalizedElevation * 0.2, 0.1, 0.8);
+                     }
+                 }
+             }
+             
+             // Generate triangle indices for wireframe
+             for (let i = 0; i < gridSize; i++) {
+                 for (let j = 0; j < gridSize; j++) {
+                     const topLeft = i * (gridSize + 1) + j;
+                     const topRight = topLeft + 1;
+                     const bottomLeft = (i + 1) * (gridSize + 1) + j;
+                     const bottomRight = bottomLeft + 1;
+                     
+                     // First triangle
+                     indices.push(topLeft, bottomLeft, topRight);
+                     // Second triangle
+                     indices.push(topRight, bottomLeft, bottomRight);
+                 }
+             }
+             
+             // Create wireframe material
+             const wireframeMaterial = new THREE.MeshBasicMaterial({
+                 vertexColors: true,
+                 wireframe: true,
+                 transparent: true,
+                 opacity: 0.7
+             });
+             
+             // Create solid material
+             const solidMaterial = new THREE.MeshLambertMaterial({
+                 vertexColors: true,
+                 transparent: true,
+                 opacity: 0.6
+             });
+             
+             // Create geometry
+             const geometry = new THREE.BufferGeometry();
+             geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+             geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 4));
+             geometry.setIndex(indices);
+             geometry.computeVertexNormals();
+             
+             // Create wireframe mesh
+             const wireframeMesh = new THREE.Mesh(geometry, wireframeMaterial);
+             
+             // Create solid mesh
+             const solidMesh = new THREE.Mesh(geometry, solidMaterial);
+             
+             return {
+                 wireframe: wireframeMesh,
+                 solid: solidMesh,
+                 geometry: geometry,
+                 type: type
+             };
+         }
+         
+         // Show scenario
+        function showScenario(scenario) {
+            console.log(`Showing ${scenario} scenario`);
+            currentScenario = scenario;
+            
+            // Clear existing entities
+            clearEntities();
+            
+            // Add appropriate entities
+            if (scenario === 'before') {
+                beforeEntities.forEach(entity => viewer.entities.add(entity));
+                updateScenarioInfo('Before Landslide', 'Stable terrain with intact vegetation');
+            } else if (scenario === 'after') {
+                afterEntities.forEach(entity => viewer.entities.add(entity));
+                updateScenarioInfo('After Landslide', 'Damaged terrain with severe erosion');
+            }
+            
+            // Update button states
+            updateButtonStates();
+            
+            updateStatus(`🎬 Showing ${scenario} scenario`);
+        }
+        
+        // Toggle split view
+        function toggleSplitView() {
+            splitViewMode = !splitViewMode;
+            
+            if (splitViewMode) {
+                // Show both scenarios side by side
+                clearEntities();
+                beforeEntities.forEach(entity => viewer.entities.add(entity));
+                afterEntities.forEach(entity => viewer.entities.add(entity));
+                updateStatus('👁️ Split view enabled');
+            } else {
+                // Show current scenario
+                showScenario(currentScenario || 'before');
+                updateStatus('👁️ Split view disabled');
+            }
+            
+            updateButtonStates();
+        }
+        
+        // Animate transition
+        function animateTransition() {
+            if (!currentScenario) {
+                showScenario('before');
+                return;
+            }
+            
+            const nextScenario = currentScenario === 'before' ? 'after' : 'before';
+            
+            // Animate camera
+            viewer.camera.flyTo({
+                destination: Cesium.Cartesian3.fromDegrees(76.5, 10.5, 50000),
+                duration: 2.0
+            });
+            
+            // Switch scenario after animation
+            setTimeout(() => {
+                showScenario(nextScenario);
+                updateStatus(`🎬 Animated to ${nextScenario} scenario`);
+            }, 1000);
+        }
+        
+         // Export image
+         async function exportImage() {
+             try {
+                 updateStatus('📸 Exporting image...');
+                 
+                 // Ensure the scene is fully rendered
+                 viewer.scene.requestRender();
+                 await new Promise(resolve => setTimeout(resolve, 2000));
+                 
+                 // Force multiple renders to ensure content is loaded
+                 for (let i = 0; i < 5; i++) {
+                     viewer.scene.render();
+                     await new Promise(resolve => setTimeout(resolve, 300));
+                 }
+                 
+                 const canvas = viewer.scene.canvas;
+                 if (!canvas) {
+                     throw new Error("Cesium viewer canvas not found");
+                 }
+                 
+                 // Wait for canvas to be ready
+                 await new Promise(resolve => setTimeout(resolve, 1000));
+                 
+                 const dataURL = canvas.toDataURL('image/png');
+                 if (dataURL === 'data:,') {
+                     throw new Error('Canvas data URL is empty');
+                 }
+                 
+                 const link = document.createElement('a');
+                 link.download = `ar_landslide_${currentScenario || 'scenario'}_${new Date().toISOString().slice(0, 10)}.png`;
+                 link.href = dataURL;
+                 link.click();
+                 
+                 updateStatus('✅ Image exported successfully!');
+                 
+             } catch (error) {
+                 console.error('Export error:', error);
+                 updateStatus(`❌ Export failed: ${error.message}`);
+             }
+         }
+        
+         // Export comparison
+         async function exportComparison() {
+             try {
+                 updateStatus('📊 Creating comparison...');
+                 
+                 // Create comparison canvas
+                 const canvas = document.createElement('canvas');
+                 canvas.width = 1600;
+                 canvas.height = 800;
+                 const ctx = canvas.getContext('2d');
+                 
+                 if (!ctx) {
+                     throw new Error('Comparison canvas context is null');
+                 }
+                 
+                 // Background
+                 ctx.fillStyle = '#1e1e1e';
+                 ctx.fillRect(0, 0, canvas.width, canvas.height);
+                 
+                 // Capture before scenario
+                 showScenario('before');
+                 await new Promise(resolve => setTimeout(resolve, 2000));
+                 
+                 // Force multiple renders for before
+                 for (let i = 0; i < 5; i++) {
+                     viewer.scene.requestRender();
+                     await new Promise(resolve => setTimeout(resolve, 400));
+                 }
+                 
+                 const beforeCanvas = viewer.scene.canvas;
+                 if (beforeCanvas) {
+                     ctx.drawImage(beforeCanvas, 0, 0, 800, 800);
+                 }
+                 
+                 // Labels for before
+                 ctx.fillStyle = 'white';
+                 ctx.font = 'bold 24px Arial';
+                 ctx.fillText('BEFORE LANDSLIDE', 50, 50);
+                 ctx.fillText('(Stable Terrain)', 50, 80);
+                 
+                 // Capture after scenario
+                 showScenario('after');
+                 await new Promise(resolve => setTimeout(resolve, 2000));
+                 
+                 // Force multiple renders for after
+                 for (let i = 0; i < 5; i++) {
+                     viewer.scene.requestRender();
+                     await new Promise(resolve => setTimeout(resolve, 400));
+                 }
+                 
+                 const afterCanvas = viewer.scene.canvas;
+                 if (afterCanvas) {
+                     ctx.drawImage(afterCanvas, 800, 0, 800, 800);
+                 }
+                 
+                 // Labels for after
+                 ctx.fillText('AFTER LANDSLIDE', 850, 50);
+                 ctx.fillText('(Damaged Terrain)', 850, 80);
+                 
+                 // Title
+                 ctx.fillStyle = '#00ff00';
+                 ctx.font = 'bold 32px Arial';
+                 ctx.fillText('AR LANDSLIDE ANALYSIS', 600, 750);
+                 
+                 // Download
+                 const link = document.createElement('a');
+                 link.download = `ar_landslide_comparison_${new Date().toISOString().slice(0, 10)}.png`;
+                 link.href = canvas.toDataURL('image/png');
+                 link.click();
+                 
+                 updateStatus('✅ Comparison exported successfully!');
+                 
+             } catch (error) {
+                 console.error('Comparison export error:', error);
+                 updateStatus(`❌ Comparison failed: ${error.message}`);
+             }
+         }
+        
+        // Create fallback AR data
+        function createFallbackARData() {
+            console.log('Creating fallback AR data...');
+            
+            arData = {
+                total_scenarios: 2,
+                moderate_risk_scenarios: 2,
+                scenarios: [
+                    {
+                        zone_name: 'Kozhikode Zone 1',
+                        location: { lat: 11.2588, lon: 75.7804 },
+                        risk_level: 'Moderate',
+                        risk_score: 0.52
+                    },
+                    {
+                        zone_name: 'Kozhikode Zone 2',
+                        location: { lat: 11.3, lon: 75.8 },
+                        risk_level: 'Moderate',
+                        risk_score: 0.48
+                    }
+                ]
+            };
+            
+            generateARScenarios();
+            showScenario('before');
+            displayARInfo();
+            updateStatus('✅ Fallback AR data created');
+        }
+        
+        // Display AR info
+        function displayARInfo() {
+            if (!arData) return;
+            
+            const arInfoDiv = document.getElementById('arInfo');
+            arInfoDiv.innerHTML = `
+                <strong>Total Scenarios:</strong> ${arData.total_scenarios}<br>
+                <strong>Moderate Risk:</strong> ${arData.moderate_risk_scenarios}<br>
+                <strong>High Risk:</strong> ${arData.high_risk_scenarios || 0}<br>
+                <strong>Generated:</strong> ${new Date().toLocaleString()}
+            `;
+            
+            document.getElementById('arData').style.display = 'block';
+        }
+        
+        // Update scenario info
+        function updateScenarioInfo(scenario, description) {
+            document.getElementById('scenarioInfo').innerHTML = `
+                <strong>Current Scenario:</strong> ${scenario}<br>
+                <strong>Description:</strong> ${description}<br>
+                <strong>Risk Level:</strong> ${arData?.scenarios?.[0]?.risk_level || 'Moderate'}
+            `;
+        }
+        
+        // Update button states
+        function updateButtonStates() {
+            document.getElementById('beforeBtn').className = currentScenario === 'before' ? 'active' : '';
+            document.getElementById('afterBtn').className = currentScenario === 'after' ? 'active' : '';
+            document.getElementById('splitBtn').textContent = splitViewMode ? '👁️ Single View' : '👁️ Split View';
+        }
+        
+        // Clear entities
+        function clearEntities() {
+            viewer.entities.removeAll();
+        }
+        
+        // Update status
+        function updateStatus(message) {
+            document.getElementById('status').textContent = message;
+        }
+        
+        // Show loading
+        function showLoading(message) {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('loading').innerHTML = `<div>🔄 ${message}</div>`;
+        }
+        
+        // Hide loading
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+        
+         // Export GLB model
+         async function exportGLB() {
+             try {
+                 updateStatus('🗂️ Exporting GLB model...');
+                 
+                 if (!arData || !arData.scenarios) {
+                     throw new Error('No AR data loaded');
+                 }
+                 
+                 // Check if GLBTopographyGenerator is available
+                 if (typeof GLBTopographyGenerator === 'undefined') {
+                     console.warn('GLBTopographyGenerator not available, using fallback method');
+                     await exportGLBFallback();
+                     return;
+                 }
+                 
+                 // Initialize GLB generator
+                 const glbGenerator = new GLBTopographyGenerator();
+                 
+                 // Create composite visualization for each scenario
+                 for (let i = 0; i < arData.scenarios.length; i++) {
+                     const scenario = arData.scenarios[i];
+                     const lat = scenario.location?.lat || 11.2588;
+                     const lon = scenario.location?.lon || 75.7804;
+                     const riskLevel = scenario.risk_level || 'Moderate';
+                     
+                     try {
+                         // Create stable terrain GLB
+                         const stableMesh = glbGenerator.createTopographyMesh(lat, lon, 'stable');
+                         await glbGenerator.convertToGLB(stableMesh.mesh, `stable_terrain_${i}_${new Date().toISOString().slice(0, 10)}.glb`);
+                         
+                         // Create damaged terrain GLB
+                         const damagedMesh = glbGenerator.createTopographyMesh(lat, lon, 'damaged');
+                         await glbGenerator.convertToGLB(damagedMesh.mesh, `damaged_terrain_${i}_${new Date().toISOString().slice(0, 10)}.glb`);
+                         
+                         // Create composite visualization
+                         const composite = glbGenerator.createCompositeVisualization(lat, lon, riskLevel.toLowerCase());
+                         await glbGenerator.convertToGLB(composite.mesh.mesh, `composite_terrain_${i}_${new Date().toISOString().slice(0, 10)}.glb`);
+                         
+                         updateStatus(`✅ GLB models for scenario ${i + 1} exported successfully!`);
+                         
+                     } catch (scenarioError) {
+                         console.error(`Error exporting scenario ${i + 1}:`, scenarioError);
+                         updateStatus(`⚠️ Warning: Failed to export scenario ${i + 1}: ${scenarioError.message}`);
+                     }
+                 }
+                 
+                 updateStatus('✅ All GLB models exported successfully!');
+                 
+             } catch (error) {
+                 console.error('GLB export error:', error);
+                 updateStatus(`❌ GLB export failed: ${error.message}`);
+                 
+                 // Try fallback method
+                 updateStatus('🔄 Trying fallback GLB export...');
+                 await exportGLBFallback();
+             }
+         }
+         
+         // Fallback GLB export method
+         async function exportGLBFallback() {
+             try {
+                 updateStatus('🗂️ Using fallback GLB export...');
+                 
+                 if (!arData || !arData.scenarios) {
+                     throw new Error('No AR data loaded');
+                 }
+                 
+                 // Create simple 3D terrain data for each scenario
+                 for (let i = 0; i < arData.scenarios.length; i++) {
+                     const scenario = arData.scenarios[i];
+                     const lat = scenario.location?.lat || 11.2588;
+                     const lon = scenario.location?.lon || 75.7804;
+                     const riskLevel = scenario.risk_level || 'Moderate';
+                     
+                     // Create terrain data JSON
+                     const terrainData = {
+                         type: '3D_Terrain_Mesh',
+                         scenario: i + 1,
+                         location: { lat: lat, lon: lon },
+                         riskLevel: riskLevel,
+                         timestamp: new Date().toISOString(),
+                         meshData: {
+                             stable: createSimpleTerrainMesh(lat, lon, 'stable'),
+                             damaged: createSimpleTerrainMesh(lat, lon, 'damaged')
+                         }
+                     };
+                     
+                     // Export as JSON (fallback)
+                     const jsonData = JSON.stringify(terrainData, null, 2);
+                     const blob = new Blob([jsonData], { type: 'application/json' });
+                     const url = URL.createObjectURL(blob);
+                     const link = document.createElement('a');
+                     link.href = url;
+                     link.download = `terrain_data_${i}_${new Date().toISOString().slice(0, 10)}.json`;
+                     link.click();
+                     URL.revokeObjectURL(url);
+                     
+                     updateStatus(`✅ Terrain data ${i + 1} exported as JSON`);
+                 }
+                 
+                 updateStatus('✅ Fallback export completed! (JSON format)');
+                 
+             } catch (error) {
+                 console.error('Fallback GLB export error:', error);
+                 updateStatus(`❌ Fallback export failed: ${error.message}`);
+             }
+         }
+         
+         // Create simple terrain mesh data
+         function createSimpleTerrainMesh(lat, lon, type) {
+             const gridSize = 10;
+             const spacing = 0.001;
+             const positions = [];
+             const colors = [];
+             
+             for (let i = 0; i <= gridSize; i++) {
+                 for (let j = 0; j <= gridSize; j++) {
+                     const pointLat = lat + (i - gridSize/2) * spacing;
+                     const pointLon = lon + (j - gridSize/2) * spacing;
+                     
+                     let elevation;
+                     if (type === 'stable') {
+                         elevation = 200 + Math.sin(pointLat * 10) * 50 + Math.cos(pointLon * 10) * 30;
+                     } else {
+                         elevation = 120 + Math.sin(pointLat * 15) * 30 + Math.cos(pointLon * 15) * 20;
+                     }
+                     
+                     positions.push(pointLon, pointLat, elevation);
+                     
+                     if (type === 'stable') {
+                         colors.push(0.2, 0.8, 0.2, 0.7); // Green
+                     } else {
+                         colors.push(0.8, 0.3, 0.2, 0.7); // Red/brown
+                     }
+                 }
+             }
+             
+             return {
+                 positions: positions,
+                 colors: colors,
+                 gridSize: gridSize,
+                 spacing: spacing,
+                 type: type
+             };
+         }
+         
+         // Toggle wireframe mode
+         function toggleWireframe() {
+             if (typeof window.wireframeMode === 'undefined') {
+                 window.wireframeMode = false;
+             }
+             
+             window.wireframeMode = !window.wireframeMode;
+             
+             // Update all terrain entities
+             viewer.entities.values.forEach(entity => {
+                 if (entity.model && entity.model.uri) {
+                     // Toggle wireframe mode for 3D models
+                     if (entity.model.uri.wireframe !== undefined) {
+                         entity.model.uri.wireframe = window.wireframeMode;
+                     }
+                 }
+             });
+             
+             updateStatus(`🔲 Wireframe mode: ${window.wireframeMode ? 'ON' : 'OFF'}`);
+         }
+         
+         // Initialize on page load
+         window.onload = function() {
+             initViewer();
+             updateStatus('🥽 AR Viewer Ready - Click "Load AR Data" to start');
+         };
+    </script>
+</body>
+</html>

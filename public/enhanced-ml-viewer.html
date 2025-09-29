@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced ML Landslide Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h3 {
+            color: #2c3e50;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #555;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn.secondary {
+            background: #6c757d;
+        }
+
+        .btn.success {
+            background: #28a745;
+        }
+
+        .btn.danger {
+            background: #dc3545;
+        }
+
+        .results {
+            grid-column: 1 / -1;
+            margin-top: 2rem;
+        }
+
+        .prediction-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #667eea;
+        }
+
+        .prediction-card.high-risk {
+            border-left-color: #dc3545;
+            background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%);
+        }
+
+        .prediction-card.low-risk {
+            border-left-color: #28a745;
+            background: linear-gradient(135deg, #f0fff4 0%, #ffffff 100%);
+        }
+
+        .risk-level {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .risk-level.high {
+            color: #dc3545;
+        }
+
+        .risk-level.low {
+            color: #28a745;
+        }
+
+        .probability {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .model-predictions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .model-prediction {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .model-name {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #495057;
+        }
+
+        .model-risk {
+            font-size: 0.9rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+        }
+
+        .model-risk.high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .model-risk.low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .status {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .feature-importance {
+            margin-top: 2rem;
+        }
+
+        .importance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .importance-bar {
+            width: 100px;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .importance-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Enhanced ML Landslide Prediction</h1>
+            <p>Real-time satellite data analysis with rainfall forecasting for accurate landslide risk prediction</p>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h3>📍 Single Location Prediction</h3>
+                <form id="single-prediction-form">
+                    <div class="form-group">
+                        <label for="lat">Latitude:</label>
+                        <input type="number" id="lat" step="any" placeholder="e.g., 11.2588" value="11.2588">
+                    </div>
+                    <div class="form-group">
+                        <label for="lon">Longitude:</label>
+                        <input type="number" id="lon" step="any" placeholder="e.g., 75.7804" value="75.7804">
+                    </div>
+                    <div class="form-group">
+                        <label for="year">Year (optional):</label>
+                        <input type="number" id="year" placeholder="e.g., 2024" value="2024">
+                    </div>
+                    <button type="submit" class="btn" id="predict-btn">
+                        <span id="predict-text">🔮 Predict Landslide Risk</span>
+                        <span id="predict-loading" class="loading hidden"></span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>🎯 Batch Prediction</h3>
+                <div class="form-group">
+                    <label>Kerala Locations:</label>
+                    <button type="button" class="btn secondary" id="load-kerala-locations">
+                        Load Kerala Locations
+                    </button>
+                </div>
+                <div class="form-group">
+                    <label>Custom Locations (JSON):</label>
+                    <textarea id="custom-locations" rows="6" placeholder='[{"lat": 11.2588, "lon": 75.7804, "name": "Kozhikode"}, {"lat": 8.5241, "lon": 76.9366, "name": "Thiruvananthapuram"}]'></textarea>
+                </div>
+                <button type="button" class="btn" id="batch-predict-btn">
+                    <span id="batch-predict-text">📊 Batch Predict</span>
+                    <span id="batch-predict-loading" class="loading hidden"></span>
+                </button>
+            </div>
+        </div>
+
+        <div class="card results" id="results-section" style="display: none;">
+            <h3>📊 Prediction Results</h3>
+            <div id="results-content"></div>
+        </div>
+
+        <div class="card feature-importance" id="importance-section" style="display: none;">
+            <h3>📈 Feature Importance</h3>
+            <div id="importance-content"></div>
+        </div>
+
+        <div id="status-message" class="status info hidden">
+            Ready to make predictions
+        </div>
+    </div>
+
+    <script>
+        class EnhancedMLViewer {
+            constructor() {
+                this.init();
+            }
+
+            init() {
+                this.initEventListeners();
+                this.checkAPIHealth();
+            }
+
+            initEventListeners() {
+                // Single prediction form
+                document.getElementById('single-prediction-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.makeSinglePrediction();
+                });
+
+                // Load Kerala locations
+                document.getElementById('load-kerala-locations').addEventListener('click', () => {
+                    this.loadKeralaLocations();
+                });
+
+                // Batch prediction
+                document.getElementById('batch-predict-btn').addEventListener('click', () => {
+                    this.makeBatchPrediction();
+                });
+            }
+
+            async checkAPIHealth() {
+                try {
+                    const response = await fetch('/api/enhanced-ml/health');
+                    const data = await response.json();
+                    this.showStatus('Enhanced ML API is operational', 'success');
+                } catch (error) {
+                    this.showStatus('Enhanced ML API is not available', 'error');
+                }
+            }
+
+            async makeSinglePrediction() {
+                const lat = parseFloat(document.getElementById('lat').value);
+                const lon = parseFloat(document.getElementById('lon').value);
+                const year = document.getElementById('year').value;
+
+                if (!lat || !lon) {
+                    this.showStatus('Please enter valid latitude and longitude', 'error');
+                    return;
+                }
+
+                this.setLoading('predict', true);
+                this.showStatus('Making prediction...', 'info');
+
+                try {
+                    const response = await fetch('/api/enhanced-ml/predict', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            lat: lat,
+                            lon: lon,
+                            year: year ? parseInt(year) : null
+                        })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.displayPredictionResult(data.prediction);
+                        this.showStatus('Prediction completed successfully', 'success');
+                    } else {
+                        this.showStatus(`Prediction failed: ${data.error}`, 'error');
+                    }
+                } catch (error) {
+                    this.showStatus(`Error making prediction: ${error.message}`, 'error');
+                } finally {
+                    this.setLoading('predict', false);
+                }
+            }
+
+            loadKeralaLocations() {
+                const keralaLocations = [
+                    { lat: 11.2588, lon: 75.7804, name: 'Kozhikode' },
+                    { lat: 8.5241, lon: 76.9366, name: 'Thiruvananthapuram' },
+                    { lat: 10.8505, lon: 76.2711, name: 'Thrissur' },
+                    { lat: 9.9312, lon: 76.2673, name: 'Kochi' },
+                    { lat: 10.0889, lon: 77.0595, name: 'Idukki' },
+                    { lat: 9.5916, lon: 76.5222, name: 'Kottayam' },
+                    { lat: 10.5276, lon: 76.2144, name: 'Palakkad' },
+                    { lat: 11.8745, lon: 75.3704, name: 'Kannur' }
+                ];
+
+                document.getElementById('custom-locations').value = JSON.stringify(keralaLocations, null, 2);
+                this.showStatus('Kerala locations loaded', 'success');
+            }
+
+            async makeBatchPrediction() {
+                const customLocationsText = document.getElementById('custom-locations').value;
+                
+                if (!customLocationsText.trim()) {
+                    this.showStatus('Please enter locations for batch prediction', 'error');
+                    return;
+                }
+
+                let locations;
+                try {
+                    locations = JSON.parse(customLocationsText);
+                } catch (error) {
+                    this.showStatus('Invalid JSON format for locations', 'error');
+                    return;
+                }
+
+                this.setLoading('batch-predict', true);
+                this.showStatus('Making batch predictions...', 'info');
+
+                try {
+                    const response = await fetch('/api/enhanced-ml/batch-predict', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ locations: locations })
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        this.displayBatchResults(data.predictions);
+                        this.showStatus(`Batch prediction completed: ${data.count} predictions`, 'success');
+                    } else {
+                        this.showStatus(`Batch prediction failed: ${data.error}`, 'error');
+                    }
+                } catch (error) {
+                    this.showStatus(`Error making batch predictions: ${error.message}`, 'error');
+                } finally {
+                    this.setLoading('batch-predict', false);
+                }
+            }
+
+            displayPredictionResult(prediction) {
+                const resultsSection = document.getElementById('results-section');
+                const resultsContent = document.getElementById('results-content');
+
+                const ensemble = prediction.ensemble;
+                const riskClass = ensemble.risk_level === 'HIGH' ? 'high-risk' : 'low-risk';
+                const riskLevelClass = ensemble.risk_level === 'HIGH' ? 'high' : 'low';
+
+                let html = `
+                    <div class="prediction-card ${riskClass}">
+                        <div class="risk-level ${riskLevelClass}">
+                            🚨 ${ensemble.risk_level} RISK
+                        </div>
+                        <div class="probability">
+                            Probability: ${(ensemble.probability * 100).toFixed(2)}%
+                        </div>
+                        <div class="probability">
+                            Confidence: ${(ensemble.confidence * 100).toFixed(2)}%
+                        </div>
+                        <div class="probability">
+                            Location: ${prediction.location.lat.toFixed(4)}, ${prediction.location.lon.toFixed(4)}
+                        </div>
+                        
+                        <div class="model-predictions">
+                `;
+
+                for (const [modelName, modelPred] of Object.entries(prediction.predictions)) {
+                    const modelRiskClass = modelPred.risk_level === 'HIGH' ? 'high' : 'low';
+                    html += `
+                        <div class="model-prediction">
+                            <div class="model-name">${modelName}</div>
+                            <div class="model-risk ${modelRiskClass}">${modelPred.risk_level}</div>
+                            <div>${(modelPred.probability * 100).toFixed(1)}%</div>
+                        </div>
+                    `;
+                }
+
+                html += `
+                        </div>
+                    </div>
+                `;
+
+                resultsContent.innerHTML = html;
+                resultsSection.style.display = 'block';
+            }
+
+            displayBatchResults(predictions) {
+                const resultsSection = document.getElementById('results-section');
+                const resultsContent = document.getElementById('results-content');
+
+                let html = '<h4>Batch Prediction Results:</h4>';
+
+                predictions.forEach((prediction, index) => {
+                    const ensemble = prediction.ensemble;
+                    const riskClass = ensemble.risk_level === 'HIGH' ? 'high-risk' : 'low-risk';
+                    const riskLevelClass = ensemble.risk_level === 'HIGH' ? 'high' : 'low';
+
+                    html += `
+                        <div class="prediction-card ${riskClass}">
+                            <div class="risk-level ${riskLevelClass}">
+                                Location ${index + 1}: ${ensemble.risk_level} RISK
+                            </div>
+                            <div class="probability">
+                                Probability: ${(ensemble.probability * 100).toFixed(2)}%
+                            </div>
+                            <div class="probability">
+                                Location: ${prediction.location.lat.toFixed(4)}, ${prediction.location.lon.toFixed(4)}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                resultsContent.innerHTML = html;
+                resultsSection.style.display = 'block';
+            }
+
+            setLoading(buttonType, loading) {
+                const textEl = document.getElementById(`${buttonType}-text`);
+                const loadingEl = document.getElementById(`${buttonType}-loading`);
+                const btnEl = document.getElementById(`${buttonType}-btn`);
+
+                if (loading) {
+                    textEl.classList.add('hidden');
+                    loadingEl.classList.remove('hidden');
+                    btnEl.disabled = true;
+                } else {
+                    textEl.classList.remove('hidden');
+                    loadingEl.classList.add('hidden');
+                    btnEl.disabled = false;
+                }
+            }
+
+            showStatus(message, type) {
+                const statusEl = document.getElementById('status-message');
+                statusEl.textContent = message;
+                statusEl.className = `status ${type}`;
+                statusEl.classList.remove('hidden');
+
+                if (type === 'success') {
+                    setTimeout(() => {
+                        statusEl.classList.add('hidden');
+                    }, 3000);
+                }
+            }
+        }
+
+        // Initialize the viewer when DOM is ready
+        document.addEventListener('DOMContentLoaded', () => {
+            new EnhancedMLViewer();
+        });
+    </script>
+</body>
+</html>
+

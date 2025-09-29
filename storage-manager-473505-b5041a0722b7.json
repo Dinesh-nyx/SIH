@@ -1,0 +1,13 @@
+{
+  "type": "service_account",
+  "project_id": "storage-manager-473505",
+  "private_key_id": "b5041a0722b74fe3467cde580c71c58d560bee7c",
+  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQDBaQ7zRBI/wH4+\nibkeBnB/MvWPg0ATaUaMOPYoHqzOC6mJaf2frrNNpOUBFicFff1Fmy1EAA0xpe/F\nG6TGSQUlETZLfcncN22CJiWfcYRZ7NTXF4ba5XFYKNN1AEYnSo3S7wIr076vyPiE\neB0EHv2ZZA/2X6Xjsa48CrysDNhMlf27ScT/GkJvszWuS6uen+qmR4tWu0ztBfPU\nroW9d8/lVngpKGjko9bpeYw7iNG9saE4Hf5Snf6Pzs0fEWrEYIJH5kiJQtuRj/ne\noWLjNknEFd5EqYI2AzwlM0EG/kdRQUs4myGqNM3d/wvm2whCGXLAhTN/kEegsNqR\ne+sdwoVhAgMBAAECggEAK7wZdNniNIdPJM4YzZjQLHs1+vdHcHxARyoEQ6s4ETmi\n4x9UCh1Dj12nqRi8xymnsWs3D6bhVOY8czpehrXxU2HygJyXnlPsT99XZ5gQQRNk\nR6UayfnTKQfGVTE0K+NYcae5OnbdqjtMMwxEJ2/okZyGXYRgaz3887fL1S3sZViq\nHdJyf9xa3Utc9o8D2jXUIAVGAv76uPjhuYBnGfOoc1WuGtXFD/FsSaph+3tPjiYV\n3Mf+zki94OwgV4M3JFhFFIBrxhy9FYdh+WPo7AsORyg2R0h9eYk/cl/bYBhRG/yI\nImtSxCFsozgkRq/PIykvz0vlA1ECLyBz5rLcrE4CaQKBgQD6K4J+u4j9pgGjSzfW\nTMKFcTLbMlVrGEpEG7fFh206YV+vzUQLJSwU6KqJVghmWSPueBJNynTl/G+I5tly\nuIWIkpsDgQtGFciNHBaOsGzamb9ySHg843W0M0FNJ1PRYyZD8nJb6iTpSZ8vl1IW\nhmJUvo2mcG3Q270NCD+PlZURbQKBgQDF6u0pHdEEOMGfwkTpajFg21UsYEEgde2+\nn7KZ2wI5kDEuJh5bzQUaTOieRk/Mt929V351yPTdFoU0l6acE1zYwJdv3R3vvQRR\nSehW1n9+YW0fJefkiprZmYdfgOcvjpnSSQcO2SZqDH8rt09sUFtqdNkHuwh93elk\n/Os2bpc/RQKBgBUqo0LnySJ07kSLs7C9E+RIfJ4RNyr1hisXEUh0OeirnnX4bx5m\nScGHIg62qcVHG4Qswpe0Xomq/yDdL17Gf/3bMaRtQa/vXeWaj8oI4Vzpj0ozGYFF\nWYsinw7RGgVoVy9+jvB58h+O7BoRuo9PVXiIGuIPNytpvCgjH4WdiVxNAoGAVLWS\nQDDkzxvDs68gc47iB4SY1d90wIH4+ce8V6GnOCABDLF/+OatMm6MeYG6kfJ4U5vp\nIlyagS4sYTAvPUoESTlVF6naMEwEVw59BP3Vn6/vVo+Qyv6P/GZ7zGKNkItGRvy+\nqppCmM00eO+CbOeP2OaeJXLl1YlvZaviuG9pCMkCgYEAu1OD04azfMd2cKFXEnwk\nw5hqpBgUWwaanS07YrMzrSJDXYSV9JpWe6pNsgqbAvlRoNlXJZ1E5CuynO1YtkCJ\nlGNiSUopMQgG1wjBD3845Xxr87QLcwfxtGDYOQQq4dFCjpHKb4y06gnemsm9bLE5\ngeC2JRPYpssMn7Bc6u4FMgw=\n-----END PRIVATE KEY-----\n",
+  "client_email": "storage-manager@storage-manager-473505.iam.gserviceaccount.com",
+  "client_id": "107556547152505371699",
+  "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+  "token_uri": "https://oauth2.googleapis.com/token",
+  "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+  "client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/storage-manager%40storage-manager-473505.iam.gserviceaccount.com",
+  "universe_domain": "googleapis.com"
+}

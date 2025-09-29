@@ -1,0 +1,92 @@
+{
+  "generated_at": "2025-09-22T20:57:23.557722",
+  "total_scenarios": 2,
+  "high_risk_scenarios": 0,
+  "moderate_risk_scenarios": 2,
+  "scenarios": [
+    {
+      "zone_id": 9,
+      "zone_name": "Kozhikode Zone 1",
+      "location": {
+        "lat": 11.2588,
+        "lon": 75.7804
+      },
+      "risk_level": "Moderate",
+      "risk_score": 0.52,
+      "before_landslide": {
+        "terrain_stability": "stable",
+        "vegetation_cover": "intact",
+        "soil_erosion": "minimal",
+        "risk_probability": 0.52
+      },
+      "after_landslide": {
+        "terrain_stability": "unstable",
+        "vegetation_cover": "damaged",
+        "soil_erosion": "severe",
+        "risk_probability": 0.8200000000000001
+      },
+      "ar_visualization": {
+        "before_image": "ar_before_9.png",
+        "after_image": "ar_after_9.png",
+        "overlay_intensity": 0.52,
+        "animation_duration": "5s",
+        "transition_effect": "fade"
+      },
+      "3d_model": null,
+      "generated_at": "2025-09-22T20:57:23.557722"
+    },
+    {
+      "zone_id": 12,
+      "zone_name": "Kozhikode Zone 1",
+      "location": {
+        "lat": 11.2588,
+        "lon": 75.7804
+      },
+      "risk_level": "Moderate",
+      "risk_score": 0.52,
+      "before_landslide": {
+        "terrain_stability": "stable",
+        "vegetation_cover": "intact",
+        "soil_erosion": "minimal",
+        "risk_probability": 0.52
+      },
+      "after_landslide": {
+        "terrain_stability": "unstable",
+        "vegetation_cover": "damaged",
+        "soil_erosion": "severe",
+        "risk_probability": 0.8200000000000001
+      },
+      "ar_visualization": {
+        "before_image": "ar_before_12.png",
+        "after_image": "ar_after_12.png",
+        "overlay_intensity": 0.52,
+        "animation_duration": "5s",
+        "transition_effect": "fade"
+      },
+      "3d_model": null,
+      "generated_at": "2025-09-22T20:57:23.557722"
+    }
+  ],
+  "model_info": {
+    "model_id": "gee_rf_1758554843",
+    "algorithm": "Random Forest",
+    "training_samples": 2,
+    "features": [
+      "ndvi",
+      "ndwi",
+      "bsi",
+      "elevation",
+      "slope",
+      "aspect",
+      "total_precip",
+      "max_daily_precip"
+    ],
+    "accuracy": 0.9056238630152679,
+    "precision": 0.8340187317254979,
+    "recall": 0.9490375944296636,
+    "f1_score": 0.8556871901581474,
+    "trained_at": "2025-09-22T20:57:23.548719",
+    "data_source": "google_earth_engine",
+    "status": "trained"
+  }
+}

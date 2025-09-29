@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Export Fix - Landslide Risk Prediction</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #1e1e1e;
+            color: white;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #2d2d2d;
+            border-radius: 10px;
+        }
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .success { background: #27ae60; }
+        .error { background: #e74c3c; }
+        .info { background: #3498db; }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover { background: #2980b9; }
+        .instructions {
+            background: #34495e;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🥽 AR Export Fix</h1>
+        <p>This page helps fix the black image export issue in the AR viewer.</p>
+        
+        <div class="instructions">
+            <h3>🔧 How to Fix Black Export Images:</h3>
+            <ol>
+                <li><strong>Wait for Scene to Load:</strong> Make sure the 3D scene is fully rendered before exporting</li>
+                <li><strong>Use Proper Timing:</strong> Wait at least 2-3 seconds after loading terrain data</li>
+                <li><strong>Check Console:</strong> Open browser developer tools (F12) to see any errors</li>
+                <li><strong>Try Different Scenarios:</strong> Test both "Before" and "After" scenarios</li>
+            </ol>
+        </div>
+        
+        <div id="status" class="status info">Ready to test AR export...</div>
+        
+        <div>
+            <button onclick="testARViewer()">🧪 Test AR Viewer</button>
+            <button onclick="openARViewer()">🌐 Open AR Viewer</button>
+            <button onclick="checkARData()">📊 Check AR Data</button>
+        </div>
+        
+        <div class="instructions">
+            <h3>🎮 AR Viewer Instructions:</h3>
+            <ol>
+                <li>Click "Load Terrain Data" first</li>
+                <li>Wait for the terrain to fully load (green/red points should appear)</li>
+                <li>Click "Before Landslide" to see stable terrain</li>
+                <li>Click "After Landslide" to see damaged terrain</li>
+                <li>Wait 2-3 seconds, then click "Export Image"</li>
+                <li>For comparison, click "Export Comparison"</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function updateStatus(message, type = 'info') {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+        }
+
+        async function testARViewer() {
+            updateStatus('Testing AR viewer...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:3000/enhanced-ml-3d');
+                if (response.ok) {
+                    updateStatus('✅ AR Viewer is accessible!', 'success');
+                } else {
+                    updateStatus(`❌ AR Viewer error: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                updateStatus(`❌ AR Viewer error: ${error.message}`, 'error');
+            }
+        }
+
+        function openARViewer() {
+            updateStatus('Opening AR viewer...', 'info');
+            window.open('http://localhost:3000/enhanced-ml-3d', '_blank');
+            updateStatus('✅ AR Viewer opened in new tab!', 'success');
+        }
+
+        async function checkARData() {
+            updateStatus('Checking AR data...', 'info');
+            
+            try {
+                const response = await fetch('http://localhost:3000/api/ml/complete-workflow', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: '{}'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    const arView = data.results?.results?.ar_view;
+                    
+                    if (arView) {
+                        updateStatus(`✅ AR Data: ${arView.total_scenarios} scenarios, ${arView.moderate_risk_scenarios} moderate risk`, 'success');
+                    } else {
+                        updateStatus('⚠️ AR data not found in workflow results', 'error');
+                    }
+                } else {
+                    updateStatus(`❌ API error: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                updateStatus(`❌ Error checking AR data: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-test on page load
+        window.onload = function() {
+            setTimeout(testARViewer, 1000);
+        };
+    </script>
+</body>
+</html>
+
